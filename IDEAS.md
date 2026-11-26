@@ -73,3 +73,6 @@
 - Darondo - didn't i
 - Siboney - Ruben Gonzalez
 - Ian svensonian
+- Sylvan Esso - Die Young
+- Madison Cunningham
+- radar bros.
