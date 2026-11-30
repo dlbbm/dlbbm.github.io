@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--gap-3);
-  max-width: var(--register-max-width);
+  max-width: var(--listing-max-width);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -48,8 +48,8 @@
   /* In CSS and not in the template: what `formatDate` returns stays the month's own
      spelling, and only the page shows it lowercase. */
   text-transform: lowercase;
-  opacity: var(--muted-opacity);
+  color: var(--text-color);
 }
 
 /* Which version this is, not what it is: it qualifies the line rather than naming it. */
-.page-posts__qualifier { opacity: var(--muted-opacity); }
+.page-posts__qualifier { color: var(--text-color); }

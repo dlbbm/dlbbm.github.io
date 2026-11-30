@@ -4,7 +4,7 @@
   gap: var(--gap-2);
 }
 
-.post-article__media { max-width: var(--media-max-width); }
+.post-article__media { max-width: var(--post-media-max-width); }
 
 .post-article__media .mf-embed { width: 100%; }
 
@@ -20,7 +20,7 @@
 .post-article__media .mf-embed--youtube .mf-embed__player,
 .post-article__media .mf-embed--vimeo .mf-embed__player { aspect-ratio: 16 / 9; }
 
-.post-article__media .mf-embed--spotify .mf-embed__player { height: var(--embed-height); }
+.post-article__media .mf-embed--spotify .mf-embed__player { height: var(--post-media-embed-height); }
 
 /* What stands where the player would be, when a recording has nothing left to play. A
    dashed box rather than a bare line: the stream reads as a column of media, and a slot
@@ -29,18 +29,17 @@
 .post-article__missing {
   display: block;
   padding: var(--gap-4);
-  border: var(--border-width-m) dashed var(--border-color);
-  color: inherit;
+  border: var(--border-width-m) dashed var(--text-color);
+  color: var(--text-color);
   text-align: center;
   text-decoration: none;
-  opacity: var(--muted-opacity);
-  transition: color var(--hover-duration), opacity var(--hover-duration);
+  transition: color var(--hover-duration), border-color var(--hover-duration);
 }
 
 .post-article__missing:hover,
 .post-article__missing:focus-visible {
   color: var(--accent-color);
-  opacity: 1;
+  border-color: var(--border-color);
 }
 
 .post-article__date,
@@ -100,7 +99,7 @@
 .post-article__remix,
 .post-article__details {
   margin: 0;
-  opacity: var(--muted-opacity);
+  color: var(--text-color);
 }
 
 .post-article__cover::first-letter,
@@ -112,6 +111,6 @@
    breaks are the whole point of it, so they are kept rather than collapsed. */
 .post-article__body {
   margin: 0;
-  max-width: var(--media-max-width);
+  max-width: var(--post-media-max-width);
   white-space: pre-line;
 }

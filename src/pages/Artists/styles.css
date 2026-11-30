@@ -3,9 +3,9 @@
    narrowing below the longest name — three when it fits, one when nothing else does. */
 .page-artists__list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(var(--register-column), 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--listing-column), 100%), 1fr));
   gap: var(--gap-3) var(--gap-4);
-  max-width: var(--register-max-width);
+  max-width: var(--listing-max-width);
   margin: 0;
   padding: 0;
   list-style: none;

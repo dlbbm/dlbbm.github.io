@@ -5,70 +5,60 @@
   --ff-text: 'Bricolage Grotesque', sans-serif;
   --ff-mono: 'Roboto Mono', ui-monospace, monospace;
 
-  --media-max-width: 1024px;
-  /* A reading measure, narrower than the media: prose is read, not looked at. */
-  --prose-max-width: 480px;
-  /* A register is not prose: it may spread, but not to the edge of the screen. Wide
+  --post-media-max-width: 1024px;
+  /* A reading measure, narrower than the media: a paragraph is read, not looked at. */
+  --about-paragraph-max-width: 480px;
+  /* A listing page (Posts, Artists) may spread, but not to the edge of the screen. Wide
      enough to hold three columns and their two gutters — below that, three never fit and
      the grid quietly settles for two. */
-  --register-max-width: 1200px;
-  /* Wide enough that the longest name on the blog still sits on one line. */
-  --register-column: 21rem;
-  /* Only for an embed whose platform has no aspect ratio of its own to give. */
-  --embed-height: 400px;
+  --listing-max-width: 1200px;
+  /* A listing grid's own column: wide enough that the longest name on the blog still
+     sits on one line. */
+  --listing-column: 21rem;
+  /* Only for a post's embed whose platform has no aspect ratio of its own to give. */
+  --post-media-embed-height: 400px;
 
   /* The panel, and the only theme the site ships: a ground that is lit from behind
      rather than a page that is white, text in a screen green turned barely toward
      yellow, and the accent on the mark's red — the one color on this page that belongs
      to no theme. */
-  --bg-color: #060908;
-  --text-color: #d7dcc1;
-  --accent-color: var(--mark-warm);
+  --bg-color: rgba(6, 9, 8, 1);
+  --text-color: rgba(215, 220, 193, 1);
+  --accent-color: var(--logo-middle-color);
   --border-color: var(--text-color);
   --underline-color: var(--accent-color);
-  --shadow-color: rgb(0 0 0 / .4);
+  --shadow-color: rgba(0, 0, 0, 0.4);
+  /* Text at 60% — legible on --accent-color's own fill, a reduced-contrast version of
+     the text color rather than a dedicated hue. */
+  --light-color: rgba(215, 220, 193, 0.6);
 
-  /* [WIP] A surface raised off the page — an input's own fill, first. Re-points the
-     same bg/text pair a sub-scope like .inverted would, just sourced from one level of
-     lift rather than a flip. Numbered so a second elevation nested inside the first has
-     somewhere to go without inventing a new mechanism. */
-  --elevation-1-bg-color: #121a17;
-  --elevation-1-text-color: var(--text-color);
+  /* [WIP] A surface raised off the page — an input's own fill, text at 6%. Also this
+     theme's suggestions-panel background: a translucent fill over whatever sits behind
+     a panel reads as nearly invisible, which is exactly the failure already hit once
+     this session at a lower alpha — worth a real look if that panel turns out to need
+     real opacity again. */
+  --elevation-bg-color: rgba(215, 220, 193, 0.06);
+  --elevation-text-color: var(--text-color);
+  --elevation-border-color: var(--border-color);
 
   /* [WIP] Status is a theme decision like any other color here — not a fixed universal
      red, a pair this theme happens to choose red for. --error-text-color is legible
      both as plain text on --bg-color (today's only consumer, a message under a field)
      and on --error-bg-color (a future filled notice this pair is already shaped for). */
-  --error-bg-color: #4a1712;
-  --error-text-color: #e8604a;
-
-  /* What "secondary" means here. An opacity and not a fourth color: it holds whatever
-     the theme says, in light or in dark, and costs the palette nothing. */
-  --muted-opacity: .74;
+  --error-bg-color: rgba(74, 23, 18, 1);
+  --error-text-color: rgba(232, 96, 74, 1);
+  --error-border-color: var(--error-text-color);
 
   /* How long a color takes to answer a pointer, everywhere it answers one. */
   --hover-duration: 200ms;
 
-  /* The mark keeps its own two colors whatever the ground: the discs are one green, the
-     lens the warm note between them. */
-  --mark-green: #205243;
-  --mark-warm: #a9563a;
-
-  /* Daylight, considered and set aside: the panel turned over, its two colors swapped and
-     nothing else invented. The warm note is in neither set — the lens keeps its red
-     either way. This blog ships one theme; changing it is a redeploy, not a toggle — these
-     are kept only as the record of the palette that was tried. */
-  --lit-bg: #d7dcc1;
-  --lit-text: #060908;
-  --lit-shadow: rgb(6 9 8 / .1);
-  --lit-mark-green: #0f2a22;
-
-  /* Daylight as it was drawn before the inversion above was tried — an earlier palette,
-     also kept on the shelf. */
-  --day-bg: #8cbfa8;
-  --day-text: #12201c;
-  --day-shadow: rgb(18 32 28 / .1);
-  --day-mark-green: #0f2a22;
+  /* The mark keeps its own colors whatever the ground, named by position rather than
+     hue — the left and right discs share a value today, the lens between them a warm
+     note of its own, but each is free to move independently since none is an alias of
+     another. The one color here that belongs to no theme. */
+  --logo-left-color: #205243;
+  --logo-right-color: #205243;
+  --logo-middle-color: #a9563a;
 
   color-scheme: dark;
 }
