@@ -15,16 +15,21 @@ const GENRES = ['Post-punk', 'No wave', 'Minimal synth', 'Industrial', 'Coldwave
 
 type ControlValue = boolean | string | number | undefined
 
+/** Hides a control, and keeps its prop out of what reaches the component, once another
+ * control's current value makes it irrelevant — Input's `min`/`max` only meaning
+ * something once `type` is `number` or `range`. */
+type VisibleWhen = (values: Record<string, ControlValue>) => boolean
+
 type ControlDef =
-  | { kind: 'boolean', name: string, label: string, initial: boolean }
-  | { kind: 'text', name: string, label: string, initial: string }
+  | { kind: 'boolean', name: string, label: string, initial: boolean, visibleWhen?: VisibleWhen }
+  | { kind: 'text', name: string, label: string, initial: string, visibleWhen?: VisibleWhen }
   /** A text prop that may be `undefined`/`null` — a checkbox gates a text field that's
    * disabled while unchecked, so "unset" is an actual reachable state, not just an
    * empty string standing in for it. `defaultEnabled` starts the checkbox checked;
    * omitted, it starts unset, matching the earlier showError/errorText behaviour. */
-  | { kind: 'optional-text', name: string, label: string, initial: string, defaultEnabled?: boolean }
-  | { kind: 'number', name: string, label: string, initial: number }
-  | { kind: 'select', name: string, label: string, options: string[], initial: string }
+  | { kind: 'optional-text', name: string, label: string, initial: string, defaultEnabled?: boolean, visibleWhen?: VisibleWhen }
+  | { kind: 'number', name: string, label: string, initial: number, visibleWhen?: VisibleWhen }
+  | { kind: 'select', name: string, label: string, options: string[], initial: string, visibleWhen?: VisibleWhen }
 
 function Toggle ({ label, checked, onToggled }: {
   label: string
@@ -131,8 +136,10 @@ function useConfigurator (controls: ControlDef[]): {
       : rawValues[control.name]
   })
 
+  const visibleControls = controls.filter(control => control.visibleWhen === undefined || control.visibleWhen(values))
+
   const panel = <div class={c('section-controls')}>
-    {controls.map(control => {
+    {visibleControls.map(control => {
       if (control.kind === 'boolean') return <Toggle
         key={control.name}
         label={control.label}
@@ -226,35 +233,42 @@ const DATE_INPUT_PROPS_TYPE = `export type Props = Omit<InputHTMLAttributes<HTML
 export function CompsDemo (): JSX.Element {
   useDocumentTitle(known(titles.names.compsDemo))
 
-  const [syncStatus, setSyncStatus] = useState('idle')
-
-  const inputText = useConfigurator([
+  const input = useConfigurator([
     ...baseControls('Some label'),
-    { kind: 'optional-text', name: 'placeholder', label: 'placeholder', initial: 'Type something', defaultEnabled: true }
-  ])
-
-  const inputNumber = useConfigurator([
-    ...baseControls('Some label'),
-    { kind: 'optional-text', name: 'placeholder', label: 'placeholder', initial: 'Type a number', defaultEnabled: true },
-    { kind: 'number', name: 'min', label: 'min', initial: 0 },
-    { kind: 'number', name: 'max', label: 'max', initial: 100 }
-  ])
-
-  const inputRange = useConfigurator([
-    ...baseControls('Volume'),
-    { kind: 'number', name: 'min', label: 'min', initial: 0 },
-    { kind: 'number', name: 'max', label: 'max', initial: 100 }
+    { kind: 'optional-text', name: 'placeholder', label: 'placeholder', initial: 'Type something', defaultEnabled: true },
+    { kind: 'optional-text', name: 'resetBtnContent', label: 'resetBtnContent', initial: 'reset' },
+    { kind: 'optional-text', name: 'defaultValue', label: 'defaultValue', initial: 'Edit me', defaultEnabled: true },
+    { kind: 'select', name: 'type', label: 'type', options: ['text', 'number', 'range'], initial: 'text' },
+    {
+      kind: 'number',
+      name: 'min',
+      label: 'min',
+      initial: 0,
+      visibleWhen: values => values.type === 'number' || values.type === 'range'
+    },
+    {
+      kind: 'number',
+      name: 'max',
+      label: 'max',
+      initial: 100,
+      visibleWhen: values => values.type === 'number' || values.type === 'range'
+    }
   ])
 
   const textarea = useConfigurator([
     ...baseControls('Some label'),
     { kind: 'optional-text', name: 'placeholder', label: 'placeholder', initial: 'Type something longer, it should grow', defaultEnabled: true },
-    { kind: 'boolean', name: 'autoHeight', label: 'auto height', initial: true },
-    { kind: 'number', name: 'minLines', label: 'min lines', initial: 2 }
+    { kind: 'optional-text', name: 'resetBtnContent', label: 'resetBtnContent', initial: 'reset' },
+    { kind: 'optional-text', name: 'defaultValue', label: 'defaultValue', initial: 'Edit me, it should grow', defaultEnabled: true },
+    { kind: 'boolean', name: 'autoHeight', label: 'autoHeight', initial: true },
+    { kind: 'number', name: 'minLines', label: 'minLines', initial: 2 }
   ])
 
   const select = useConfigurator([
     ...baseControls('Some label'),
+    { kind: 'optional-text', name: 'placeholder', label: 'placeholder', initial: 'Search a genre', defaultEnabled: true },
+    { kind: 'optional-text', name: 'resetBtnContent', label: 'resetBtnContent', initial: 'reset' },
+    { kind: 'optional-text', name: 'defaultValue', label: 'defaultValue', initial: GENRES[0] as string },
     { kind: 'boolean', name: 'multiple', label: 'multiple', initial: true },
     { kind: 'boolean', name: 'creatable', label: 'creatable', initial: true },
     { kind: 'boolean', name: 'searchable', label: 'searchable', initial: true }
@@ -262,9 +276,59 @@ export function CompsDemo (): JSX.Element {
 
   const dateInput = useConfigurator([
     ...baseControls('Some label'),
-    { kind: 'boolean', name: 'freeText', label: 'free text (try "next thursday")', initial: false },
+    { kind: 'optional-text', name: 'resetBtnContent', label: 'resetBtnContent', initial: 'reset' },
+    { kind: 'boolean', name: 'freeText', label: 'freeText', initial: false },
     { kind: 'select', name: 'kind', label: 'kind', options: ['date', 'time', 'datetime-local'], initial: 'date' }
   ])
+
+  const isNumericInput = input.values.type === 'number' || input.values.type === 'range'
+  const inputProps = {
+    label: input.values.label as string | undefined,
+    error: input.values.error as string | undefined,
+    disabled: input.values.disabled as boolean,
+    placeholder: input.values.placeholder as string | undefined,
+    resetBtnContent: input.values.resetBtnContent as string | undefined,
+    defaultValue: input.values.defaultValue as string | undefined,
+    type: input.values.type as 'text' | 'number' | 'range',
+    ...(isNumericInput ? { min: input.values.min as number, max: input.values.max as number } : {})
+  }
+
+  const textareaProps = {
+    label: textarea.values.label as string | undefined,
+    error: textarea.values.error as string | undefined,
+    disabled: textarea.values.disabled as boolean,
+    placeholder: textarea.values.placeholder as string | undefined,
+    resetBtnContent: textarea.values.resetBtnContent as string | undefined,
+    defaultValue: textarea.values.defaultValue as string | undefined,
+    rows: 4,
+    autoHeight: textarea.values.autoHeight as boolean,
+    minLines: textarea.values.autoHeight ? textarea.values.minLines as number : undefined
+  }
+
+  const selectDefaultValue = select.values.defaultValue as string | undefined
+  const selectProps = {
+    label: select.values.label as string | undefined,
+    error: select.values.error as string | undefined,
+    disabled: select.values.disabled as boolean,
+    placeholder: select.values.placeholder as string | undefined,
+    resetBtnContent: select.values.resetBtnContent as string | undefined,
+    defaultValue: selectDefaultValue === undefined
+      ? undefined
+      : select.values.multiple ? [selectDefaultValue] : selectDefaultValue,
+    multiple: select.values.multiple as boolean,
+    creatable: select.values.creatable as boolean,
+    searchable: select.values.searchable as boolean,
+    children: GENRES.map(genre => <option key={genre} value={genre}>{genre}</option>)
+  }
+
+  const dateInputProps = {
+    label: dateInput.values.label as string | undefined,
+    error: dateInput.values.error as string | undefined,
+    disabled: dateInput.values.disabled as boolean,
+    resetBtnContent: dateInput.values.resetBtnContent as string | undefined,
+    freeText: dateInput.values.freeText as boolean,
+    kind: dateInput.values.kind as 'date' | 'time' | 'datetime-local'
+  }
 
   return <div class={c()}>
     <p class={c('intro')}>
@@ -273,150 +337,31 @@ export function CompsDemo (): JSX.Element {
     </p>
 
     <section class={c('section')}>
-      <h2 class={c('heading')}>Input — type="text"</h2>
-      {inputText.panel}
-      {(() => {
-        const inputTextProps = {
-          label: inputText.values.label as string | undefined,
-          error: inputText.values.error as string | undefined,
-          disabled: inputText.values.disabled as boolean,
-          type: 'text' as const,
-          placeholder: inputText.values.placeholder as string | undefined
-        }
-        return <>
-          <Input {...inputTextProps} />
-          <pre class={c('props')}>{INPUT_PROPS_TYPE}</pre>
-        </>
-      })()}
-    </section>
-
-    <section class={c('section')}>
-      <h2 class={c('heading')}>Input — type="number"</h2>
-      {inputNumber.panel}
-      {(() => {
-        const inputNumberProps = {
-          label: inputNumber.values.label as string | undefined,
-          error: inputNumber.values.error as string | undefined,
-          disabled: inputNumber.values.disabled as boolean,
-          type: 'number' as const,
-          placeholder: inputNumber.values.placeholder as string | undefined,
-          min: inputNumber.values.min as number,
-          max: inputNumber.values.max as number
-        }
-        return <>
-          <Input {...inputNumberProps} />
-          <pre class={c('props')}>{INPUT_PROPS_TYPE}</pre>
-        </>
-      })()}
-    </section>
-
-    <section class={c('section')}>
-      <h2 class={c('heading')}>Input — type="range"</h2>
-      {inputRange.panel}
-      {(() => {
-        const inputRangeProps = {
-          label: inputRange.values.label as string | undefined,
-          error: inputRange.values.error as string | undefined,
-          disabled: inputRange.values.disabled as boolean,
-          type: 'range' as const,
-          min: inputRange.values.min as number,
-          max: inputRange.values.max as number
-        }
-        return <>
-          <Input {...inputRangeProps} />
-          <pre class={c('props')}>{INPUT_PROPS_TYPE}</pre>
-        </>
-      })()}
-    </section>
-
-    <section class={c('section')}>
-      <h2 class={c('heading')}>Input — validate / update</h2>
-      <p class={c('intro')}>
-        Not a prop configurator — this one demos behaviour (useField's get/validate/
-        update), not static props. Blur it empty to see validate reject it; type and
-        wait, update fires 500ms after you stop, debounced.
-      </p>
-      {(() => {
-        const inputSyncProps = {
-          label: 'Synced field',
-          defaultValue: 'Edit me',
-          validate: (val: unknown) => {
-            if (typeof val !== 'string' || val.trim() === '') throw new Error('Required')
-            return val
-          },
-          validateBehaviour: 'blur' as const,
-          update: async () => { await new Promise(resolve => setTimeout(resolve, 300)) },
-          updateBehaviour: ['change', 500] as ['change', number],
-          onUpdateRequested: () => { setSyncStatus('saving…') },
-          onUpdated: (committed: string) => { setSyncStatus(`saved "${committed}"`) },
-          onUpdateFailed: () => { setSyncStatus('save failed') },
-          onValidationFailed: () => { setSyncStatus('validation failed') }
-        }
-        return <>
-          <Input {...inputSyncProps} />
-          <pre class={c('props')}>{INPUT_PROPS_TYPE}</pre>
-        </>
-      })()}
-      <p class={c('intro')}>{syncStatus}</p>
+      <h2 class={c('heading')}>Input</h2>
+      {input.panel}
+      <Input {...inputProps} />
+      <pre class={c('props')}>{INPUT_PROPS_TYPE}</pre>
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>Textarea</h2>
       {textarea.panel}
-      {(() => {
-        const textareaProps = {
-          label: textarea.values.label as string | undefined,
-          error: textarea.values.error as string | undefined,
-          disabled: textarea.values.disabled as boolean,
-          placeholder: textarea.values.placeholder as string | undefined,
-          rows: 4,
-          autoHeight: textarea.values.autoHeight as boolean,
-          minLines: textarea.values.autoHeight ? textarea.values.minLines as number : undefined
-        }
-        return <>
-          <Textarea {...textareaProps} />
-          <pre class={c('props')}>{TEXTAREA_PROPS_TYPE}</pre>
-        </>
-      })()}
+      <Textarea {...textareaProps} />
+      <pre class={c('props')}>{TEXTAREA_PROPS_TYPE}</pre>
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>Select</h2>
       {select.panel}
-      {(() => {
-        const selectProps = {
-          label: select.values.label as string | undefined,
-          error: select.values.error as string | undefined,
-          disabled: select.values.disabled as boolean,
-          multiple: select.values.multiple as boolean,
-          creatable: select.values.creatable as boolean,
-          searchable: select.values.searchable as boolean,
-          placeholder: 'Search a genre',
-          children: GENRES.map(genre => <option key={genre} value={genre}>{genre}</option>)
-        }
-        return <>
-          <Select {...selectProps} />
-          <pre class={c('props')}>{SELECT_PROPS_TYPE}</pre>
-        </>
-      })()}
+      <Select {...selectProps} />
+      <pre class={c('props')}>{SELECT_PROPS_TYPE}</pre>
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>DateInput</h2>
       {dateInput.panel}
-      {(() => {
-        const dateInputProps = {
-          label: dateInput.values.label as string | undefined,
-          error: dateInput.values.error as string | undefined,
-          disabled: dateInput.values.disabled as boolean,
-          freeText: dateInput.values.freeText as boolean,
-          kind: dateInput.values.kind as 'date' | 'time' | 'datetime-local'
-        }
-        return <>
-          <DateInput {...dateInputProps} />
-          <pre class={c('props')}>{DATE_INPUT_PROPS_TYPE}</pre>
-        </>
-      })()}
+      <DateInput {...dateInputProps} />
+      <pre class={c('props')}>{DATE_INPUT_PROPS_TYPE}</pre>
     </section>
   </div>
 }
