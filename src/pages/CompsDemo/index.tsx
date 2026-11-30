@@ -13,6 +13,19 @@ const c = clss('page-comps-demo')
 
 const GENRES = ['Post-punk', 'No wave', 'Minimal synth', 'Industrial', 'Coldwave']
 
+type ControlValue = boolean | string | number | undefined
+
+type ControlDef =
+  | { kind: 'boolean', name: string, label: string, initial: boolean }
+  | { kind: 'text', name: string, label: string, initial: string }
+  /** A text prop that may be `undefined`/`null` — a checkbox gates a text field that's
+   * disabled while unchecked, so "unset" is an actual reachable state, not just an
+   * empty string standing in for it. `defaultEnabled` starts the checkbox checked;
+   * omitted, it starts unset, matching the earlier showError/errorText behaviour. */
+  | { kind: 'optional-text', name: string, label: string, initial: string, defaultEnabled?: boolean }
+  | { kind: 'number', name: string, label: string, initial: number }
+  | { kind: 'select', name: string, label: string, options: string[], initial: string }
+
 function Toggle ({ label, checked, onToggled }: {
   label: string
   checked: boolean
@@ -41,28 +54,164 @@ function TextField ({ label, value, onChanged }: {
   </label>
 }
 
+function OptionalTextField ({ label, enabled, value, onEnabledChanged, onValueChanged }: {
+  label: string
+  enabled: boolean
+  value: string
+  onEnabledChanged: (enabled: boolean) => void
+  onValueChanged: (value: string) => void
+}): JSX.Element {
+  return <label class={c('control')}>
+    <input
+      type="checkbox"
+      checked={enabled}
+      onChange={e => { onEnabledChanged(e.currentTarget.checked) }} />
+    {label}
+    <input
+      type="text"
+      disabled={!enabled}
+      value={value}
+      onChange={e => { onValueChanged(e.currentTarget.value) }} />
+  </label>
+}
+
+function SelectField ({ label, value, options, onChanged }: {
+  label: string
+  value: string
+  options: string[]
+  onChanged: (value: string) => void
+}): JSX.Element {
+  return <label class={c('control')}>
+    {label}
+    <select value={value} onChange={e => { onChanged(e.currentTarget.value) }}>
+      {options.map(option => <option key={option} value={option}>{option}</option>)}
+    </select>
+  </label>
+}
+
+/** Every demo item gets this pair first — the props every mf-tools field shares. */
+function baseControls (defaultLabel: string): ControlDef[] {
+  return [
+    { kind: 'optional-text', name: 'label', label: 'label', initial: defaultLabel, defaultEnabled: true },
+    { kind: 'boolean', name: 'disabled', label: 'disabled', initial: false },
+    { kind: 'optional-text', name: 'error', label: 'error', initial: 'Something is wrong' }
+  ]
+}
+
+/**
+ * One prop panel per demo item, rather than one native input "type" trying to cover
+ * every prop at once — a text/number/range input each get their own, with only the
+ * controls relevant to that type.
+ *
+ * An `optional-text` control's underlying "is it enabled" state lives in its own key,
+ * `${name}__enabled`, alongside the text itself under `name` — `values[name]` collapses
+ * the two back into the single `string | undefined` the real prop actually takes.
+ */
+function useConfigurator (controls: ControlDef[]): {
+  values: Record<string, ControlValue>
+  panel: JSX.Element
+} {
+  const [rawValues, setRawValues] = useState<Record<string, boolean | string | number>>(() => {
+    const initial: Record<string, boolean | string | number> = {}
+    controls.forEach(control => {
+      initial[control.name] = control.initial
+      if (control.kind === 'optional-text') initial[`${control.name}__enabled`] = control.defaultEnabled ?? false
+    })
+    return initial
+  })
+
+  const setRawValue = (name: string, value: boolean | string | number): void => {
+    setRawValues(current => ({ ...current, [name]: value }))
+  }
+
+  const values: Record<string, ControlValue> = {}
+  controls.forEach(control => {
+    values[control.name] = control.kind === 'optional-text'
+      ? (rawValues[`${control.name}__enabled`] ? rawValues[control.name] as string : undefined)
+      : rawValues[control.name]
+  })
+
+  const panel = <div class={c('section-controls')}>
+    {controls.map(control => {
+      if (control.kind === 'boolean') return <Toggle
+        key={control.name}
+        label={control.label}
+        checked={rawValues[control.name] as boolean}
+        onToggled={checked => { setRawValue(control.name, checked) }} />
+      if (control.kind === 'number') return <TextField
+        key={control.name}
+        label={control.label}
+        value={String(rawValues[control.name])}
+        onChanged={value => { setRawValue(control.name, Number(value) || 0) }} />
+      if (control.kind === 'select') return <SelectField
+        key={control.name}
+        label={control.label}
+        value={rawValues[control.name] as string}
+        options={control.options}
+        onChanged={value => { setRawValue(control.name, value) }} />
+      if (control.kind === 'optional-text') return <OptionalTextField
+        key={control.name}
+        label={control.label}
+        enabled={rawValues[`${control.name}__enabled`] as boolean}
+        value={rawValues[control.name] as string}
+        onEnabledChanged={enabled => { setRawValue(`${control.name}__enabled`, enabled) }}
+        onValueChanged={value => { setRawValue(control.name, value) }} />
+      return <TextField
+        key={control.name}
+        label={control.label}
+        value={rawValues[control.name] as string}
+        onChanged={value => { setRawValue(control.name, value) }} />
+    })}
+  </div>
+
+  return { values, panel }
+}
+
 // A throwaway page, gone before the blog publishes — see shared/routes. Its only job is
 // giving the mf-tools form-items a generic look to check them against, not the real tag
 // editor UI the dlbbm detour through mf-tools was for.
 export function CompsDemo (): JSX.Element {
   useDocumentTitle(known(titles.names.compsDemo))
 
-  const [label, setLabel] = useState('Some label')
-  const [errorText, setErrorText] = useState('Something is wrong')
-  const [showError, setShowError] = useState(false)
-  const [disabled, setDisabled] = useState(false)
+  const [syncStatus, setSyncStatus] = useState('idle')
 
-  const [selectMultiple, setSelectMultiple] = useState(true)
-  const [selectCreatable, setSelectCreatable] = useState(true)
-  const [selectSearchable, setSelectSearchable] = useState(true)
+  const inputText = useConfigurator([
+    ...baseControls('Some label'),
+    { kind: 'optional-text', name: 'placeholder', label: 'placeholder', initial: 'Type something', defaultEnabled: true }
+  ])
 
-  const [dateFreeText, setDateFreeText] = useState(false)
+  const inputNumber = useConfigurator([
+    ...baseControls('Some label'),
+    { kind: 'optional-text', name: 'placeholder', label: 'placeholder', initial: 'Type a number', defaultEnabled: true },
+    { kind: 'number', name: 'min', label: 'min', initial: 0 },
+    { kind: 'number', name: 'max', label: 'max', initial: 100 }
+  ])
 
-  const sharedProps = {
-    label,
-    error: showError ? errorText : undefined,
-    disabled
-  }
+  const inputRange = useConfigurator([
+    ...baseControls('Volume'),
+    { kind: 'number', name: 'min', label: 'min', initial: 0 },
+    { kind: 'number', name: 'max', label: 'max', initial: 100 }
+  ])
+
+  const textarea = useConfigurator([
+    ...baseControls('Some label'),
+    { kind: 'optional-text', name: 'placeholder', label: 'placeholder', initial: 'Type something longer, it should grow', defaultEnabled: true },
+    { kind: 'boolean', name: 'autoHeight', label: 'auto height', initial: true },
+    { kind: 'number', name: 'minLines', label: 'min lines', initial: 2 }
+  ])
+
+  const select = useConfigurator([
+    ...baseControls('Some label'),
+    { kind: 'boolean', name: 'multiple', label: 'multiple', initial: true },
+    { kind: 'boolean', name: 'creatable', label: 'creatable', initial: true },
+    { kind: 'boolean', name: 'searchable', label: 'searchable', initial: true }
+  ])
+
+  const dateInput = useConfigurator([
+    ...baseControls('Some label'),
+    { kind: 'boolean', name: 'freeText', label: 'free text (try "next thursday")', initial: false },
+    { kind: 'select', name: 'kind', label: 'kind', options: ['date', 'time', 'datetime-local'], initial: 'date' }
+  ])
 
   return <div class={c()}>
     <p class={c('intro')}>
@@ -70,35 +219,89 @@ export function CompsDemo (): JSX.Element {
       stylesheet. Gone before the blog publishes.
     </p>
 
-    <div class={c('shared-controls')}>
-      <TextField label="label" value={label} onChanged={setLabel} />
-      <Toggle label="show error" checked={showError} onToggled={setShowError} />
-      <TextField label="error text" value={errorText} onChanged={setErrorText} />
-      <Toggle label="disabled" checked={disabled} onToggled={setDisabled} />
-    </div>
+    <section class={c('section')}>
+      <h2 class={c('heading')}>Input — type="text"</h2>
+      {inputText.panel}
+      <Input
+        label={inputText.values.label as string | undefined}
+        error={inputText.values.error as string | undefined}
+        disabled={inputText.values.disabled as boolean}
+        type="text"
+        placeholder={inputText.values.placeholder as string | undefined} />
+    </section>
 
     <section class={c('section')}>
-      <h2 class={c('heading')}>Input</h2>
-      <Input {...sharedProps} type="text" placeholder="Type something" />
+      <h2 class={c('heading')}>Input — type="number"</h2>
+      {inputNumber.panel}
+      <Input
+        label={inputNumber.values.label as string | undefined}
+        error={inputNumber.values.error as string | undefined}
+        disabled={inputNumber.values.disabled as boolean}
+        type="number"
+        placeholder={inputNumber.values.placeholder as string | undefined}
+        min={inputNumber.values.min as number}
+        max={inputNumber.values.max as number} />
+    </section>
+
+    <section class={c('section')}>
+      <h2 class={c('heading')}>Input — type="range"</h2>
+      {inputRange.panel}
+      <Input
+        label={inputRange.values.label as string | undefined}
+        error={inputRange.values.error as string | undefined}
+        disabled={inputRange.values.disabled as boolean}
+        type="range"
+        min={inputRange.values.min as number}
+        max={inputRange.values.max as number} />
+    </section>
+
+    <section class={c('section')}>
+      <h2 class={c('heading')}>Input — validate / update</h2>
+      <p class={c('intro')}>
+        Not a prop configurator — this one demos behaviour (useField's get/validate/
+        update), not static props. Blur it empty to see validate reject it; type and
+        wait, update fires 500ms after you stop, debounced.
+      </p>
+      <Input
+        label="Synced field"
+        defaultValue="Edit me"
+        validate={(val: unknown) => {
+          if (typeof val !== 'string' || val.trim() === '') throw new Error('Required')
+          return val
+        }}
+        validateBehaviour="blur"
+        update={async () => { await new Promise(resolve => setTimeout(resolve, 300)) }}
+        updateBehaviour={['change', 500]}
+        onUpdateRequested={() => { setSyncStatus('saving…') }}
+        onUpdated={committed => { setSyncStatus(`saved "${committed}"`) }}
+        onUpdateFailed={() => { setSyncStatus('save failed') }}
+        onValidationFailed={() => { setSyncStatus('validation failed') }} />
+      <p class={c('intro')}>{syncStatus}</p>
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>Textarea</h2>
-      <Textarea {...sharedProps} placeholder="Type something longer" rows={4} />
+      {textarea.panel}
+      <Textarea
+        label={textarea.values.label as string | undefined}
+        error={textarea.values.error as string | undefined}
+        disabled={textarea.values.disabled as boolean}
+        placeholder={textarea.values.placeholder as string | undefined}
+        rows={4}
+        autoHeight={textarea.values.autoHeight as boolean}
+        minLines={textarea.values.autoHeight ? textarea.values.minLines as number : undefined} />
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>Select</h2>
-      <div class={c('section-controls')}>
-        <Toggle label="multiple" checked={selectMultiple} onToggled={setSelectMultiple} />
-        <Toggle label="creatable" checked={selectCreatable} onToggled={setSelectCreatable} />
-        <Toggle label="searchable" checked={selectSearchable} onToggled={setSelectSearchable} />
-      </div>
+      {select.panel}
       <Select
-        {...sharedProps}
-        multiple={selectMultiple}
-        creatable={selectCreatable}
-        searchable={selectSearchable}
+        label={select.values.label as string | undefined}
+        error={select.values.error as string | undefined}
+        disabled={select.values.disabled as boolean}
+        multiple={select.values.multiple as boolean}
+        creatable={select.values.creatable as boolean}
+        searchable={select.values.searchable as boolean}
         placeholder="Search a genre">
         {GENRES.map(genre => <option key={genre} value={genre}>{genre}</option>)}
       </Select>
@@ -106,10 +309,13 @@ export function CompsDemo (): JSX.Element {
 
     <section class={c('section')}>
       <h2 class={c('heading')}>DateInput</h2>
-      <div class={c('section-controls')}>
-        <Toggle label="free text (try &quot;next thursday&quot;)" checked={dateFreeText} onToggled={setDateFreeText} />
-      </div>
-      <DateInput {...sharedProps} freeText={dateFreeText} />
+      {dateInput.panel}
+      <DateInput
+        label={dateInput.values.label as string | undefined}
+        error={dateInput.values.error as string | undefined}
+        disabled={dateInput.values.disabled as boolean}
+        freeText={dateInput.values.freeText as boolean}
+        kind={dateInput.values.kind as 'date' | 'time' | 'datetime-local'} />
     </section>
   </div>
 }
