@@ -270,15 +270,17 @@ where this blog does not need the precision.
    — only the UI itself is not) so it never reaches the production bundle. `npm run
    list:tags` is what reads the vocabulary back once there is one.
 
-   **`comps-demo`, a throwaway page at `/comps-demo`, is the first pass at that UI's
-   look** — the finished `mf-tools` form-items (`Input`, `Textarea`, `Select`,
-   `DateInput`) shown filled, elevated off the page rather than bordered, one mono font
-   running through label/value/placeholder/error, after a 2024 prototype found in
-   `maxfab.github.io` (personal GitHub, not under `mxfb` or in this workspace —
-   `components/TextInput` + `SimpleForm`). Two `[WIP]` tokens landed in `src/styles/
-   index.css` to carry it: `--elevation-1-bg-color`/`--elevation-1-text-color` (a
-   surface raised off the page — an input's own fill) and `--error-bg-color`/
-   `--error-text-color` (status as a per-theme decision, not a fixed universal red).
+   **The first pass at that UI's look was worked out here, as a throwaway `comps-demo`
+   page at `/comps-demo`, and has since moved to its own repo, [`mf-ui`](../../mf-ui) —
+   `dlbbm` no longer carries it.** It showed the `mf-tools` form-items (`Input`,
+   `Textarea`, `Select`, `DateInput`) filled, elevated off the page rather than bordered,
+   one mono font running through label/value/placeholder/error, after a 2024 prototype
+   found in `maxfab.github.io` (personal GitHub, not under `mxfb` or in this workspace —
+   `components/TextInput` + `SimpleForm`). Two tokens landed in `src/styles/index.css` to
+   carry it and are still here, settled rather than `[WIP]` now:
+   `--elevation-bg-color`/`--elevation-text-color`/`--elevation-border-color` (a surface
+   raised off the page — an input's own fill) and `--error-bg-color`/`--error-text-color`/
+   `--error-border-color` (status as a per-theme decision, not a fixed universal red).
 
    **Open, to pick back up:** the root workspace conventions describe `.accented`/
    `.inverted` as sub-scopes that re-point a theme's own variables onto a filled
