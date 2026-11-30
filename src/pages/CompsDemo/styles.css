@@ -56,6 +56,19 @@
   line-height: var(--lh-9);
 }
 
+.page-comps-demo__props {
+  margin: 0;
+  padding: var(--gap-2) var(--gap-3);
+  border: var(--border-width-s) solid var(--elevation-border-color);
+  border-radius: var(--round-xs);
+  overflow-x: auto;
+  background-color: var(--elevation-bg-color);
+  color: var(--elevation-text-color);
+  font-family: var(--ff-mono);
+  font-size: var(--fs-3);
+  line-height: var(--lh-3);
+}
+
 /* mf-tools form-items — filled, elevated surfaces rather than bordered ones: an input
    is a small lift off the page, not a line drawn on it. One mono font runs through
    every piece of a field (label, value, placeholder, error), after the maxfab.github.io

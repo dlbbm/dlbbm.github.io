@@ -167,6 +167,13 @@ function useConfigurator (controls: ControlDef[]): {
   return { values, panel }
 }
 
+/** `typeof` per prop, for the `<pre>` dumped under each live component — a quick check
+ * that what's actually reaching it (after the configurator's own casts) is the type the
+ * prop is meant to carry. */
+function describePropTypes (props: Record<string, unknown>): Record<string, string> {
+  return Object.fromEntries(Object.entries(props).map(([key, value]) => [key, typeof value]))
+}
+
 // A throwaway page, gone before the blog publishes — see shared/routes. Its only job is
 // giving the mf-tools form-items a generic look to check them against, not the real tag
 // editor UI the dlbbm detour through mf-tools was for.
@@ -222,37 +229,58 @@ export function CompsDemo (): JSX.Element {
     <section class={c('section')}>
       <h2 class={c('heading')}>Input — type="text"</h2>
       {inputText.panel}
-      <Input
-        label={inputText.values.label as string | undefined}
-        error={inputText.values.error as string | undefined}
-        disabled={inputText.values.disabled as boolean}
-        type="text"
-        placeholder={inputText.values.placeholder as string | undefined} />
+      {(() => {
+        const inputTextProps = {
+          label: inputText.values.label as string | undefined,
+          error: inputText.values.error as string | undefined,
+          disabled: inputText.values.disabled as boolean,
+          type: 'text' as const,
+          placeholder: inputText.values.placeholder as string | undefined
+        }
+        return <>
+          <Input {...inputTextProps} />
+          <pre class={c('props')}>{JSON.stringify(describePropTypes(inputTextProps), null, 2)}</pre>
+        </>
+      })()}
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>Input — type="number"</h2>
       {inputNumber.panel}
-      <Input
-        label={inputNumber.values.label as string | undefined}
-        error={inputNumber.values.error as string | undefined}
-        disabled={inputNumber.values.disabled as boolean}
-        type="number"
-        placeholder={inputNumber.values.placeholder as string | undefined}
-        min={inputNumber.values.min as number}
-        max={inputNumber.values.max as number} />
+      {(() => {
+        const inputNumberProps = {
+          label: inputNumber.values.label as string | undefined,
+          error: inputNumber.values.error as string | undefined,
+          disabled: inputNumber.values.disabled as boolean,
+          type: 'number' as const,
+          placeholder: inputNumber.values.placeholder as string | undefined,
+          min: inputNumber.values.min as number,
+          max: inputNumber.values.max as number
+        }
+        return <>
+          <Input {...inputNumberProps} />
+          <pre class={c('props')}>{JSON.stringify(describePropTypes(inputNumberProps), null, 2)}</pre>
+        </>
+      })()}
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>Input — type="range"</h2>
       {inputRange.panel}
-      <Input
-        label={inputRange.values.label as string | undefined}
-        error={inputRange.values.error as string | undefined}
-        disabled={inputRange.values.disabled as boolean}
-        type="range"
-        min={inputRange.values.min as number}
-        max={inputRange.values.max as number} />
+      {(() => {
+        const inputRangeProps = {
+          label: inputRange.values.label as string | undefined,
+          error: inputRange.values.error as string | undefined,
+          disabled: inputRange.values.disabled as boolean,
+          type: 'range' as const,
+          min: inputRange.values.min as number,
+          max: inputRange.values.max as number
+        }
+        return <>
+          <Input {...inputRangeProps} />
+          <pre class={c('props')}>{JSON.stringify(describePropTypes(inputRangeProps), null, 2)}</pre>
+        </>
+      })()}
     </section>
 
     <section class={c('section')}>
@@ -262,60 +290,87 @@ export function CompsDemo (): JSX.Element {
         update), not static props. Blur it empty to see validate reject it; type and
         wait, update fires 500ms after you stop, debounced.
       </p>
-      <Input
-        label="Synced field"
-        defaultValue="Edit me"
-        validate={(val: unknown) => {
-          if (typeof val !== 'string' || val.trim() === '') throw new Error('Required')
-          return val
-        }}
-        validateBehaviour="blur"
-        update={async () => { await new Promise(resolve => setTimeout(resolve, 300)) }}
-        updateBehaviour={['change', 500]}
-        onUpdateRequested={() => { setSyncStatus('saving…') }}
-        onUpdated={committed => { setSyncStatus(`saved "${committed}"`) }}
-        onUpdateFailed={() => { setSyncStatus('save failed') }}
-        onValidationFailed={() => { setSyncStatus('validation failed') }} />
+      {(() => {
+        const inputSyncProps = {
+          label: 'Synced field',
+          defaultValue: 'Edit me',
+          validate: (val: unknown) => {
+            if (typeof val !== 'string' || val.trim() === '') throw new Error('Required')
+            return val
+          },
+          validateBehaviour: 'blur' as const,
+          update: async () => { await new Promise(resolve => setTimeout(resolve, 300)) },
+          updateBehaviour: ['change', 500] as ['change', number],
+          onUpdateRequested: () => { setSyncStatus('saving…') },
+          onUpdated: (committed: string) => { setSyncStatus(`saved "${committed}"`) },
+          onUpdateFailed: () => { setSyncStatus('save failed') },
+          onValidationFailed: () => { setSyncStatus('validation failed') }
+        }
+        return <>
+          <Input {...inputSyncProps} />
+          <pre class={c('props')}>{JSON.stringify(describePropTypes(inputSyncProps), null, 2)}</pre>
+        </>
+      })()}
       <p class={c('intro')}>{syncStatus}</p>
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>Textarea</h2>
       {textarea.panel}
-      <Textarea
-        label={textarea.values.label as string | undefined}
-        error={textarea.values.error as string | undefined}
-        disabled={textarea.values.disabled as boolean}
-        placeholder={textarea.values.placeholder as string | undefined}
-        rows={4}
-        autoHeight={textarea.values.autoHeight as boolean}
-        minLines={textarea.values.autoHeight ? textarea.values.minLines as number : undefined} />
+      {(() => {
+        const textareaProps = {
+          label: textarea.values.label as string | undefined,
+          error: textarea.values.error as string | undefined,
+          disabled: textarea.values.disabled as boolean,
+          placeholder: textarea.values.placeholder as string | undefined,
+          rows: 4,
+          autoHeight: textarea.values.autoHeight as boolean,
+          minLines: textarea.values.autoHeight ? textarea.values.minLines as number : undefined
+        }
+        return <>
+          <Textarea {...textareaProps} />
+          <pre class={c('props')}>{JSON.stringify(describePropTypes(textareaProps), null, 2)}</pre>
+        </>
+      })()}
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>Select</h2>
       {select.panel}
-      <Select
-        label={select.values.label as string | undefined}
-        error={select.values.error as string | undefined}
-        disabled={select.values.disabled as boolean}
-        multiple={select.values.multiple as boolean}
-        creatable={select.values.creatable as boolean}
-        searchable={select.values.searchable as boolean}
-        placeholder="Search a genre">
-        {GENRES.map(genre => <option key={genre} value={genre}>{genre}</option>)}
-      </Select>
+      {(() => {
+        const selectProps = {
+          label: select.values.label as string | undefined,
+          error: select.values.error as string | undefined,
+          disabled: select.values.disabled as boolean,
+          multiple: select.values.multiple as boolean,
+          creatable: select.values.creatable as boolean,
+          searchable: select.values.searchable as boolean,
+          placeholder: 'Search a genre',
+          children: GENRES.map(genre => <option key={genre} value={genre}>{genre}</option>)
+        }
+        return <>
+          <Select {...selectProps} />
+          <pre class={c('props')}>{JSON.stringify(describePropTypes(selectProps), null, 2)}</pre>
+        </>
+      })()}
     </section>
 
     <section class={c('section')}>
       <h2 class={c('heading')}>DateInput</h2>
       {dateInput.panel}
-      <DateInput
-        label={dateInput.values.label as string | undefined}
-        error={dateInput.values.error as string | undefined}
-        disabled={dateInput.values.disabled as boolean}
-        freeText={dateInput.values.freeText as boolean}
-        kind={dateInput.values.kind as 'date' | 'time' | 'datetime-local'} />
+      {(() => {
+        const dateInputProps = {
+          label: dateInput.values.label as string | undefined,
+          error: dateInput.values.error as string | undefined,
+          disabled: dateInput.values.disabled as boolean,
+          freeText: dateInput.values.freeText as boolean,
+          kind: dateInput.values.kind as 'date' | 'time' | 'datetime-local'
+        }
+        return <>
+          <DateInput {...dateInputProps} />
+          <pre class={c('props')}>{JSON.stringify(describePropTypes(dateInputProps), null, 2)}</pre>
+        </>
+      })()}
     </section>
   </div>
 }
