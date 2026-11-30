@@ -167,12 +167,58 @@ function useConfigurator (controls: ControlDef[]): {
   return { values, panel }
 }
 
-/** `typeof` per prop, for the `<pre>` dumped under each live component — a quick check
- * that what's actually reaching it (after the configurator's own casts) is the type the
- * prop is meant to carry. */
-function describePropTypes (props: Record<string, unknown>): Record<string, string> {
-  return Object.fromEntries(Object.entries(props).map(([key, value]) => [key, typeof value]))
-}
+// Transcribed verbatim from each component's own `Props` type in mf-tools — there is no
+// build step pulling this from the source, so a prop renamed or added over there goes
+// stale here until someone notices and re-copies it.
+
+const INPUT_PROPS_TYPE = `export type Props = InputHTMLAttributes<HTMLInputElement> & WithClassName<
+Omit<UseFieldProps<string>, 'value' | 'error'> & {
+  label?: ReactNode
+  error?: ReactNode | null
+  onResetClicked?: (value: string | number | readonly string[]) => void
+  onReset?: (value: string | number | readonly string[]) => void
+  resetBtnContent?: ReactNode
+}>`
+
+const TEXTAREA_PROPS_TYPE = `export type Props = TextareaHTMLAttributes<HTMLTextAreaElement> & WithClassName<{
+  label?: ReactNode
+  error?: ReactNode
+  onResetClicked?: (value: string) => void
+  onReset?: (value: string) => void
+  resetBtnContent?: ReactNode
+  autoHeight?: boolean
+  minLines?: number
+}>`
+
+const SELECT_PROPS_TYPE = `export type Props = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'value' | 'defaultValue' | 'onChange' | 'multiple'> & PropsWithChildren<WithClassName<{
+  label?: ReactNode
+  error?: ReactNode
+  value?: string | string[]
+  defaultValue?: string | string[]
+  onChange?: (value: string | string[]) => void
+  onResetClicked?: (value: string | string[]) => void
+  onReset?: (value: string | string[]) => void
+  resetBtnContent?: ReactNode
+  multiple?: boolean
+  creatable?: boolean
+  searchable?: boolean
+  placeholder?: string
+}>>`
+
+const DATE_INPUT_PROPS_TYPE = `export type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'min' | 'max' | 'onChange' | 'type'> & WithClassName<{
+  kind?: DateInputKind
+  label?: ReactNode
+  error?: ReactNode
+  value?: Date
+  defaultValue?: Date
+  min?: Date
+  max?: Date
+  onChange?: (value: Date | null) => void
+  onResetClicked?: (value: Date | null) => void
+  onReset?: (value: Date | null) => void
+  resetBtnContent?: ReactNode
+  freeText?: boolean
+}>`
 
 // A throwaway page, gone before the blog publishes — see shared/routes. Its only job is
 // giving the mf-tools form-items a generic look to check them against, not the real tag
@@ -239,7 +285,7 @@ export function CompsDemo (): JSX.Element {
         }
         return <>
           <Input {...inputTextProps} />
-          <pre class={c('props')}>{JSON.stringify(describePropTypes(inputTextProps), null, 2)}</pre>
+          <pre class={c('props')}>{INPUT_PROPS_TYPE}</pre>
         </>
       })()}
     </section>
@@ -259,7 +305,7 @@ export function CompsDemo (): JSX.Element {
         }
         return <>
           <Input {...inputNumberProps} />
-          <pre class={c('props')}>{JSON.stringify(describePropTypes(inputNumberProps), null, 2)}</pre>
+          <pre class={c('props')}>{INPUT_PROPS_TYPE}</pre>
         </>
       })()}
     </section>
@@ -278,7 +324,7 @@ export function CompsDemo (): JSX.Element {
         }
         return <>
           <Input {...inputRangeProps} />
-          <pre class={c('props')}>{JSON.stringify(describePropTypes(inputRangeProps), null, 2)}</pre>
+          <pre class={c('props')}>{INPUT_PROPS_TYPE}</pre>
         </>
       })()}
     </section>
@@ -308,7 +354,7 @@ export function CompsDemo (): JSX.Element {
         }
         return <>
           <Input {...inputSyncProps} />
-          <pre class={c('props')}>{JSON.stringify(describePropTypes(inputSyncProps), null, 2)}</pre>
+          <pre class={c('props')}>{INPUT_PROPS_TYPE}</pre>
         </>
       })()}
       <p class={c('intro')}>{syncStatus}</p>
@@ -329,7 +375,7 @@ export function CompsDemo (): JSX.Element {
         }
         return <>
           <Textarea {...textareaProps} />
-          <pre class={c('props')}>{JSON.stringify(describePropTypes(textareaProps), null, 2)}</pre>
+          <pre class={c('props')}>{TEXTAREA_PROPS_TYPE}</pre>
         </>
       })()}
     </section>
@@ -350,7 +396,7 @@ export function CompsDemo (): JSX.Element {
         }
         return <>
           <Select {...selectProps} />
-          <pre class={c('props')}>{JSON.stringify(describePropTypes(selectProps), null, 2)}</pre>
+          <pre class={c('props')}>{SELECT_PROPS_TYPE}</pre>
         </>
       })()}
     </section>
@@ -368,7 +414,7 @@ export function CompsDemo (): JSX.Element {
         }
         return <>
           <DateInput {...dateInputProps} />
-          <pre class={c('props')}>{JSON.stringify(describePropTypes(dateInputProps), null, 2)}</pre>
+          <pre class={c('props')}>{DATE_INPUT_PROPS_TYPE}</pre>
         </>
       })()}
     </section>
