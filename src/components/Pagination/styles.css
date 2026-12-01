@@ -18,7 +18,7 @@
 .pagination__word {
   text-decoration: var(--underline-line) var(--underline-thickness) var(--underline-style) transparent;
   text-underline-offset: var(--underline-offset);
-  transition: text-decoration-color var(--hover-duration);
+  transition: text-decoration-color var(--duration-s);
 }
 
 .pagination__button:not(.pagination__button--inert):hover .pagination__word,

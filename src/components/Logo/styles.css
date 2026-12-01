@@ -34,7 +34,7 @@
   background-color: var(--bg-color);
   text-decoration: var(--underline-line) var(--underline-thickness) var(--underline-style) transparent;
   text-underline-offset: var(--underline-offset);
-  transition: text-decoration-color var(--hover-duration);
+  transition: text-decoration-color var(--duration-s);
   font-family: var(--ff-display);
   font-size: var(--fs-8);
   font-weight: var(--fw-900);

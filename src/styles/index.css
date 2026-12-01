@@ -49,9 +49,6 @@
   --error-text-color: rgba(232, 96, 74, 1);
   --error-border-color: var(--error-text-color);
 
-  /* How long a color takes to answer a pointer, everywhere it answers one. */
-  --hover-duration: 200ms;
-
   /* The mark keeps its own colors whatever the ground, named by position rather than
      hue — the left and right discs share a value today, the lens between them a warm
      note of its own, but each is free to move independently since none is an alias of

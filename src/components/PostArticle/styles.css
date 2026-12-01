@@ -33,7 +33,7 @@
   color: var(--text-color);
   text-align: center;
   text-decoration: none;
-  transition: color var(--hover-duration), border-color var(--hover-duration);
+  transition: color var(--duration-s), border-color var(--duration-s);
 }
 
 .post-article__missing:hover,
@@ -83,7 +83,7 @@
   color: inherit;
   text-decoration: var(--underline-line) var(--underline-thickness) var(--underline-style) transparent;
   text-underline-offset: var(--underline-offset);
-  transition: color var(--hover-duration), text-decoration-color var(--hover-duration);
+  transition: color var(--duration-s), text-decoration-color var(--duration-s);
 }
 
 .post-article__permalink:hover,

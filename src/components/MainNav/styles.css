@@ -25,7 +25,7 @@
   text-decoration: var(--underline-line) var(--underline-thickness) var(--underline-style) transparent;
   text-underline-offset: var(--underline-offset);
   cursor: pointer;
-  transition: color var(--hover-duration), text-decoration-color var(--hover-duration);
+  transition: color var(--duration-s), text-decoration-color var(--duration-s);
 }
 
 .main-nav__link:hover,
