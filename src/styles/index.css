@@ -22,41 +22,32 @@
   /* Only for a post's embed whose platform has no aspect ratio of its own to give. */
   --post-media-embed-height: 400px;
 
-  /* The panel, and the only theme the site ships: a ground that is lit from behind
-     rather than a page that is white, text in a screen green turned barely toward
-     yellow, and the accent on the mark's red — the one color on this page that belongs
-     to no theme. */
+  /* The ten roles @mfui's theme declares, with this site's values: a ground that is
+     lit from behind rather than a page that is white, text in a screen green turned
+     barely toward yellow, and the accent on the mark's red. Nothing is added to that
+     list but the three colors of the mark below. */
   --bg-color: rgba(6, 9, 8, 1);
   --text-color: rgba(215, 220, 193, 1);
   --accent-color: var(--logo-middle-color);
   --border-color: var(--text-color);
   --underline-color: var(--accent-color);
   --shadow-color: rgba(0, 0, 0, 0.4);
-  /* Text at 60% — legible on --accent-color's own fill, a reduced-contrast version of
-     the text color rather than a dedicated hue. */
+  /* Text at 60%: a reduced-contrast version of the text color rather than a hue of
+     its own. */
   --light-color: rgba(215, 220, 193, 0.6);
-
-  /* [WIP] A surface raised off the page — an input's own fill, text at 6%. Also this
-     theme's suggestions-panel background: a translucent fill over whatever sits behind
-     a panel reads as nearly invisible, which is exactly the failure already hit once
-     this session at a lower alpha — worth a real look if that panel turns out to need
-     real opacity again. */
-  --elevation-bg-color: rgba(215, 220, 193, 0.06);
+  /* A surface raised off the page — a field's own fill, and the suggestions panel's
+     ground. Text at 6% flattened against --bg-color rather than left translucent, for
+     the reason @mfui's own theme states: the panel is positioned over whatever sits
+     below it, and an alpha channel there reads as nearly invisible. */
+  --elevation-bg-color: rgb(19, 22, 19);
   --elevation-text-color: var(--text-color);
-  --elevation-border-color: var(--border-color);
-
-  /* [WIP] Status is a theme decision like any other color here — not a fixed universal
-     red, a pair this theme happens to choose red for. --error-text-color is legible
-     both as plain text on --bg-color (today's only consumer, a message under a field)
-     and on --error-bg-color (a future filled notice this pair is already shaped for). */
-  --error-bg-color: rgba(74, 23, 18, 1);
+  /* Status is a theme decision like any other color here, not a fixed universal red.
+     Legible as plain text on --bg-color, which is the only place it is drawn. */
   --error-text-color: rgba(232, 96, 74, 1);
-  --error-border-color: var(--error-text-color);
 
   /* The mark keeps its own colors whatever the ground, named by position rather than
-     hue — the left and right discs share a value today, the lens between them a warm
-     note of its own, but each is free to move independently since none is an alias of
-     another. The one color here that belongs to no theme. */
+     hue — each free to move independently, none an alias of another. The only colors
+     here that answer to no role. */
   --logo-left-color: #205243;
   --logo-right-color: #205243;
   --logo-middle-color: #a9563a;
