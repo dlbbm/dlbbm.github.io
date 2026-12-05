@@ -44,6 +44,22 @@ colors and their fonts. So a decision taken here is taken for them, which is the
 to write a component so it would survive being handed another theme, and the reason a
 piece that proves itself here is a candidate for `mf-tools` rather than a local fixture.
 
+## Artist names
+
+**A name is the one the act uses, and the standard to follow is the English one, never
+the French.** There is no industry rule to apply here, only each band's own usage, which
+is why every name was read one by one against MusicBrainz rather than swept: a blind
+substitution eats `The Beatles`, which keeps its article in both languages.
+
+**MusicBrainz is the reference and not the authority.** It answers on spelling —
+`Sébastien Tellier`, `Death in Vegas`, `OutKast` — and it is wrong about typographic
+styling, which this data refuses: `SALEM`, `LORN`, `DARKSIDE`, `alt‐J` and `halina heron`
+are set like any other name, and `and the` is written `& The`. A name it has no entry for
+can still be wrong, so an absent answer is not a verdict.
+
+**`post:names-lookup` is what asks**, one post at a time and live, which is also what a
+post written tomorrow goes through.
+
 ## Place names
 
 **A `city` string holds whatever functions as the city name locally**, and where that is a
