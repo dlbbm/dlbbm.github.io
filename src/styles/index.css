@@ -22,9 +22,10 @@
   /* Only for a post's embed whose platform has no aspect ratio of its own to give. */
   --post-media-embed-height: 400px;
 
-  /* The bank's own value is a flat 1px — thin under this text, at every size it is
-     drawn. */
+  /* The bank's own values are a flat 1px and a .2em offset — thin under this text, and
+     too close to it at this thickness. */
   --underline-thickness: 2px;
+  --underline-offset: 0.3em;
 
   /* The ten roles @mfui's theme declares, with this site's values: a ground that is
      lit from behind rather than a page that is white, text in a screen green turned
