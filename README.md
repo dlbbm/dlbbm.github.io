@@ -129,13 +129,12 @@ rows — git holds the history, so this holds what is ahead.
 | | scope | what to do |
 | --- | --- | --- |
 | 1 | tags, data shape | **The mood fork**, which decides how mood is stored before anything writes one — a tag group, or a five-level bipolar scale |
-| 2 | theme | **Text on a surface filled with `--accent-color`**, which the tag editor's suggestion list needs before it can be trusted to read right |
-| 3 | `pages/Post` | **The tag editor**, the multiselect behind `DLBBM_MODE`, reading the two write routes `server/app.ts` exposes |
-| 4 | qualification | **The objective: the 407 recordings qualified**, genre and style, through that editor |
-| 5 | front | **The loading and failed states**, which no stylesheet has ever matched |
-| 6 | `deploy` | **Live.** The first run of a command written and never run — the only one here that pushes |
-| 7 | axes | After publication: era split in two, geography, lyrical themes, and the lookup proposing genres |
-| 8 | later | A take's `nature`, a scheduled post coming of age in an open tab, the helpers tour |
+| 2 | `pages/Post` | **The tag editor**, the multiselect behind `DLBBM_MODE`, reading the two write routes `server/app.ts` exposes |
+| 3 | qualification | **The objective: the 407 recordings qualified**, genre and style, through that editor |
+| 4 | front | **The loading and failed states**, which no stylesheet has ever matched |
+| 5 | `deploy` | **Live.** The first run of a command written and never run — the only one here that pushes |
+| 6 | axes | After publication: era split in two, geography, lyrical themes, and the lookup proposing genres |
+| 7 | later | A take's `nature`, a scheduled post coming of age in an open tab, the helpers tour |
 
 ## What is behind this table
 
@@ -170,7 +169,21 @@ anything else is a failure — every shared module prefixing its symbols with it
 directory, `utils/` flattened into `src/data`, `fetched`, `format`, `preview`, `title`,
 `page` meaning pagination and nothing else, `Feed` named apart from `Posts`, and
 `FileMedia` deleted with the front's `file` branch. The one thing they deliberately did
-not answer is row 5.
+not answer is row 4.
+
+**The colour system — closed 2026-12-06.** The approach that survives is the one in
+`mf-tools/src/styles/@mfui`, and nothing here drifts from it. There was no question to
+answer in the end: the dress reads no accent fill at all — the suggestion list's active
+option sits on `--elevation-bg-color` with plain `--text-color` — so `--on-accent-text-color`
+had no subject, and the `.accented` / `.inverted` sub-scopes stay unbuilt, here as in
+`lm-tools`. What the pass did instead was align the
+list: `src/styles/index.css` declares exactly the nine roles the sheet reads plus the
+bank's `--accent-color`, the three roles nothing read are gone from both themes
+(`--elevation-border-color`, `--error-bg-color`, `--error-border-color`), and
+`--elevation-bg-color` is flattened against `--bg-color` rather than translucent, for the
+reason `@mfui`'s own theme states — the panel is positioned over whatever is below it. The
+three colors of the mark are the only thing this site adds to that list, and the « lit »
+alternate palette is no longer kept anywhere.
 
 **The publication plumbing — written.** `/pending` lists every scheduled post in full,
 soonest first, in no nav and in no link, the URL itself being what grants it. A pasted
@@ -181,7 +194,7 @@ shared by `post:edit`, `post:names-lookup` and `npm run list`.
 ## 1. The mood fork
 
 **Two shapes, and nobody has chosen.** Today's storage makes mood a free-label tag group
-trivially, same as Playlist — simpler, and the path of least resistance once row 3 is
+trivially, same as Playlist — simpler, and the path of least resistance once row 2 is
 under way. The other is *bipolar axes*: five levels from `very X` through neutral to
 `very Y`, X and Y being opposites — `joyeux / triste`, `énergique / léthargique`. It needs
 a second shape in the data, which is why the fork comes before the editor rather than
@@ -213,20 +226,7 @@ threshold of a stable estimate — so one rater's numbers are a point of view, w
 personal blog is arguably the valuable part, as long as the data does not pretend
 otherwise.
 
-## 2. Text on a surface filled with `--accent-color`
-
-`.mf-suggestions__option--active` sets `color: var(--bg-color)` on an accent fill, and that
-only reads right because this theme's `--bg-color` happens to be dark — it would break
-under the « lit » alternate palette already sitting in the theme file as a record. The
-workspace conventions describe `.accented` / `.inverted` as sub-scopes that re-point a
-theme's own variables on a filled surface; neither is built anywhere, in `lm-tools` or
-here, and no sub-scope mechanism is being pursued. The candidate is a token for « the text
-that goes on a filled surface » — tentatively `--on-accent-text-color` rather than
-`--light-text`, since « light » presumes a contrast direction that will not hold once a
-lighter accent or a light theme shows up. Not decided, and it is one decision rather than
-the whole colour language: the rest waits until after publication.
-
-## 3. The tag editor
+## 2. The tag editor
 
 **The multiselect in `pages/Post`, and the first thing that will ever write a tag** —
 `data/tags.ndjson` is empty and all 407 recordings carry an empty `tagIds`. It is gated off
@@ -241,10 +241,11 @@ back once there is one.
 held — searchable, creatable, multi — which shipped, and `@mfui` dresses it from
 `@mxfb/tools/styles/@mfui` as of 2026-12-06. The first pass at how it should look was worked
 out here as a throwaway `comps-demo` page and has moved to its own repo,
-[`mf-ui`](../../mf-ui); what it left behind are the `--elevation-*` and `--error-*` token
-pairs in `src/styles/index.css`, settled and in use.
+[`mf-ui`](../../mf-ui); what it left behind are `--elevation-bg-color`,
+`--elevation-text-color` and `--error-text-color` in `src/styles/index.css`, three of the
+ten roles the dress reads.
 
-## 4. Qualifying the recordings
+## 3. Qualifying the recordings
 
 **Genre and style are nothing other than tags** — the flat `{ id, name, group }` shape
 already built, `group` a plain string with no closed union, read advisory rather than
@@ -269,7 +270,7 @@ not a loose genre. The Library of Congress' [LCGFT][lcgft] is the one authoritat
 maintained vocabulary of the lot, and coarse about popular music exactly where this blog
 does not need the precision.
 
-## 5. The loading and failed states
+## 4. The loading and failed states
 
 `components/WhenLoaded` emits `--loading` and `--failed` on the page's own block, and
 nothing in `src/` selects either — so a loading page is an empty `<div>` and a failed read
@@ -277,7 +278,7 @@ is the `Notice` on its own. Designing that state was left out of a rename pass r
 decided against, and it is the one front item both audits left open. The three pages that
 also have a `missing` state keep it inside the renderer.
 
-## 6. The first `deploy`
+## 5. The first `deploy`
 
 **Written, and it has never run.** It copies `dist/` into a worktree on the `production`
 branch, which is what GitHub Pages serves, and it is the only command here that pushes.
@@ -288,7 +289,7 @@ they actually render, and a look at the 404. `build:shells` writes `/pending` a 
 Pages serving files and not routes, so `/post/:id` for a scheduled post still reads as
 absent until its date — `/pending` is the only place to read it early.
 
-## 7. The axes, after publication
+## 6. The axes, after publication
 
 **Era wants splitting in two**, and Rate Your Music reached the same conclusion
 independently with a separate `scenes & movements` tree. A decade is rigid and derivable
@@ -312,7 +313,7 @@ propose them, and this register the obvious bank to propose them from. What the 
 become, and whether a proposed genre is answered the way a name is, is a question to take
 then: the shape of the axes decides it.
 
-## 8. Later, in no fixed order
+## 7. Later, in no fixed order
 
 - **A `nature` beside each `derivedFromSongIds` entry** — `medley`, `sample`,
   `arrangement`. Left out on purpose: the count carries the only distinction the front

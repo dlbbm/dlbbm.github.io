@@ -8,8 +8,15 @@ is run and what is left to do are in [`README.md`](./README.md).
 
 This site owns its colors and its fonts and nothing else of the design system. The theme
 variables and the five `--ff-*` slots are declared in a single stylesheet, loaded once at
-the root, and no component redefines them. A component that needs a different ground
-stands in a sub-scope — `.inverted`, `.accented` — rather than naming a color.
+the root, and no component redefines them.
+
+**The list of color roles is closed, and it is `@mfui`'s.** `mf-tools`'
+[`styles/@mfui/themes/light`](../../mf-tools/src/styles/@mfui/themes/light/index.scss) is
+the reference, this site restates the same roles with its own values, and the only thing
+it adds is the three colors of the mark, which answer to no role. A role the sheet does
+not read does not get declared, and a component that needs a ground the list has no name
+for is a reason to discuss the list, not to invent a variable beside it. There is no
+sub-scope mechanism — `.accented` and `.inverted` are not built, here or in `lm-tools`.
 
 ## Style lives in CSS, never in the markup
 
