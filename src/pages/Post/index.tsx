@@ -2,6 +2,7 @@ import { clss } from '@design-edito/tools/agnostic/css/clss/index.js'
 import type { PostId } from '../../../shared/types/index.js'
 import { MissingNotice } from '../../components/Notice/index.js'
 import { PostArticle } from '../../components/PostArticle/index.js'
+import { PostRecords } from '../../components/PostRecords/index.js'
 import { TagEditor } from '../../components/TagEditor/index.js'
 import { WhenLoaded } from '../../components/WhenLoaded/index.js'
 import * as data from '../../data/index.js'
@@ -33,7 +34,10 @@ export function Post ({ id }: PostProps) {
             it is written and does not propagate that exported constant across modules, so
             going through the gate kept `TagEditor` and the component library behind it —
             18kb of a 42kb production bundle, for a branch that never renders. */}
-        {process.env.DLBBM_MODE !== 'production' ? <TagEditor post={post} /> : null}
+        {process.env.DLBBM_MODE !== 'production' ? <>
+          <TagEditor post={post} />
+          <PostRecords postId={post.id} />
+        </> : null}
       </div>
     }}
   </WhenLoaded>
