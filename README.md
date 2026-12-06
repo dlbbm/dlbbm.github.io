@@ -138,7 +138,7 @@ rows — git holds the history, so this holds what is ahead.
 | | scope | what to do |
 | --- | --- | --- |
 | 1 | `mf-tools`, `pages/Post` | **The rating interface** — a `select-range` input in `mf-tools` (shape still to settle), then the editor that writes the nine axes through it |
-| 2 | qualification | **The objective: the 407 recordings qualified.** 20 carry a genre; the criteria are in [`GENRES.md`](./GENRES.md). Genre tagging is paused while the axes get their interface |
+| 2 | qualification | **The objective: the 407 recordings qualified.** 25 carry a genre; the criteria are in [`GENRES.md`](./GENRES.md). Genre tagging is paused while the axes get their interface |
 | 3 | front | **The loading and failed states**, which no stylesheet has ever matched |
 | 4 | `deploy` | **Live.** The first run of a command written and never run — the only one here that pushes |
 | 5 | axes | After publication: era split in two, geography, lyrical themes, and the lookup proposing genres |
@@ -265,7 +265,7 @@ them would publish personal judgements on the next `deploy` for no reader.
 
 ## 2. Qualifying the recordings
 
-**20 of 407 carry a genre**, and [`GENRES.md`](./GENRES.md) is what places the next one —
+**25 of 407 carry a genre**, and [`GENRES.md`](./GENRES.md) is what places the next one —
 read it before tagging rather than re-deriving a criterion. Genre tagging is paused while
 the axes get their interface; the editor itself is built and nothing blocks resuming.
 
