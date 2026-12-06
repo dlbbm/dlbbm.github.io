@@ -13,7 +13,7 @@
   min-width: 0;
   /* No padding at the top: the header carries its own, so that it keeps its air once it
      is stuck against the edge of the viewport. */
-  padding: 0 var(--gap-3) var(--gap-3);
+  padding: 0 var(--gap-3) var(--gap-8);
 }
 
 /* It stays, with no ground of its own: the stream runs through it rather than behind. */
