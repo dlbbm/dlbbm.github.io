@@ -8,9 +8,9 @@ import * as tags from '../../tags/index.js'
 const c = clss('tag-editor')
 
 /**
- * The three fields, and the groups two of them are fixed to. `tags` is the free one: an
- * entry there is read as `<group>/<name>`, so it reaches any group, the two above
- * included.
+ * The three fields, and the group two of them are fixed to. `tags` is the free one: an
+ * entry there reads as `<group>/<name>`, so it reaches any group, the two above
+ * included — which is why it holds every tag rather than a subset.
  */
 type FieldName = 'genre' | 'playlist' | 'tags'
 
@@ -29,6 +29,10 @@ function sameText (one: string, other: string): boolean {
   return one.trim().toLowerCase() === other.trim().toLowerCase()
 }
 
+function samePair (one: GroupAndName, other: GroupAndName): boolean {
+  return sameText(one.group, other.group) && sameText(one.name, other.name)
+}
+
 function parseEntry (field: FieldName, entry: string): GroupAndName | null {
   if (field !== 'tags') return { group: field, name: entry.trim() }
   const slash = entry.indexOf('/')
@@ -39,13 +43,16 @@ function parseEntry (field: FieldName, entry: string): GroupAndName | null {
   return { group, name }
 }
 
-function entriesOf (field: FieldName, pool: Tag[]): string[] {
-  if (field === 'tags') return pool.map(tag => `${tag.group}/${tag.name}`)
-  return pool.filter(tag => sameText(tag.group, field)).map(tag => tag.name)
+function membersOf (field: FieldName, pool: Tag[]): Tag[] {
+  return field === 'tags' ? pool : pool.filter(tag => sameText(tag.group, field))
 }
 
-function findTag (pool: Tag[], wanted: GroupAndName): Tag | undefined {
-  return pool.find(tag => sameText(tag.group, wanted.group) && sameText(tag.name, wanted.name))
+function entriesOf (field: FieldName, pool: Tag[]): string[] {
+  return membersOf(field, pool).map(tag => field === 'tags' ? `${tag.group}/${tag.name}` : tag.name)
+}
+
+function findPair (pool: Tag[], wanted: GroupAndName): Tag | undefined {
+  return pool.find(tag => samePair(tag, wanted))
 }
 
 export type TagEditorProps = {
@@ -55,61 +62,79 @@ export type TagEditorProps = {
 /**
  * Qualifies a post, which in truth qualifies the recording it carries. Dev-only, and
  * `pages/Post` is what gates it off `src/mode`.
+ *
+ * Two sets rather than one: `onChange` moves `wanted` so the three fields agree the
+ * instant a chip is added or removed, and `update` — on blur — reconciles it with
+ * `stored`, which is only ever what the server has confirmed. A tag typed but not yet
+ * written has no id until then.
  */
 export function TagEditor ({ post }: TagEditorProps) {
   const [bank, setBank] = useState<Tag[]>(post.tags)
-  const [attached, setAttached] = useState<Tag[]>(post.tags)
-  const [drafts, setDrafts] = useState<Partial<Record<FieldName, string[]>>>({})
+  const [stored, setStored] = useState<Tag[]>(post.tags)
+  const [wanted, setWanted] = useState<Tag[]>(post.tags)
+  const [strays, setStrays] = useState<Partial<Record<FieldName, string[]>>>({})
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({})
 
-  // The post's own tags seed the bank, so a field suggests something before this lands.
+  // The built post seeds all three above, so a field has something to show before this
+  // lands; `dist/data` is a snapshot, so the server is what says what is really there.
   useEffect(() => {
-    void tags.bank()
-      .then(setBank)
+    void Promise.all([tags.bank(), tags.attachedTo({ postId: post.id })])
+      .then(([everyTag, attached]) => {
+        setBank(everyTag)
+        setStored(attached)
+        setWanted(attached)
+      })
       .catch(() => { setErrors(current => ({ ...current, tags: 'The tag server did not answer.' })) })
-  }, [])
+  }, [post.id])
 
-  async function commit ({ field, value }: {
+  function change ({ field, value }: {
     field: FieldName
     value: string | string[]
-  }): Promise<string[]> {
-    const next = (Array.isArray(value) ? value : [value]).filter(entry => entry.trim() !== '')
-    const before = entriesOf(field, attached)
+  }): void {
+    const entries = (Array.isArray(value) ? value : [value]).filter(entry => entry.trim() !== '')
+    const picked: Tag[] = []
     const refused: string[] = []
-    let pool = bank
-    let attachedIds = attached.map(tag => tag.id)
-
-    // Sequential, and it has to be: each route rewrites the whole recordings file, so two
-    // calls in flight at once would lose one of the two writes.
-    for (const entry of next.filter(one => !before.includes(one))) {
-      const parsed = parseEntry(field, entry)
-      if (parsed === null) {
+    for (const entry of entries) {
+      const pair = parseEntry(field, entry)
+      if (pair === null) {
         refused.push(entry)
         continue
       }
-      const attachment = await tags.attach({ postId: post.id, group: parsed.group, name: parsed.name })
-      pool = pool.some(tag => tag.id === attachment.tag.id) ? pool : [...pool, attachment.tag]
-      attachedIds = attachment.tagIds
+      if (findPair(picked, pair) !== undefined) continue
+      picked.push(findPair(wanted, pair) ?? findPair(bank, pair) ?? { id: '', name: pair.name, group: pair.group })
     }
-
-    for (const entry of before.filter(one => !next.includes(one))) {
-      const parsed = parseEntry(field, entry)
-      const tag = parsed === null ? undefined : findTag(attached, parsed)
-      if (tag === undefined) continue
-      attachedIds = (await tags.detach({ postId: post.id, tagId: tag.id })).tagIds
-    }
-
-    const committed = attachedIds
-      .map(id => pool.find(tag => tag.id === id))
-      .filter((tag): tag is Tag => tag !== undefined)
-    setBank(pool)
-    setAttached(committed)
-    setDrafts(current => ({ ...current, [field]: undefined }))
+    const untouched = wanted.filter(tag => membersOf(field, [tag]).length === 0)
+    setWanted([...untouched, ...picked])
+    setStrays(current => ({ ...current, [field]: refused }))
     setErrors(current => ({
       ...current,
       [field]: refused.length === 0 ? undefined : `Not a group/tag pair: ${refused.join(', ')}.`
     }))
-    return entriesOf(field, committed)
+  }
+
+  async function commit (field: FieldName): Promise<undefined> {
+    let pool = bank
+    let storedIds = stored.map(tag => tag.id)
+
+    // Sequential, and it has to be: each route rewrites the whole recordings file, so two
+    // calls in flight at once would lose one of the two writes.
+    for (const tag of wanted.filter(one => findPair(stored, one) === undefined)) {
+      const attachment = await tags.attach({ postId: post.id, group: tag.group, name: tag.name })
+      pool = pool.some(known => known.id === attachment.tag.id) ? pool : [...pool, attachment.tag]
+      storedIds = attachment.tagIds
+    }
+    for (const tag of stored.filter(one => findPair(wanted, one) === undefined)) {
+      storedIds = (await tags.detach({ postId: post.id, tagId: tag.id })).tagIds
+    }
+
+    const committed = storedIds
+      .map(id => pool.find(tag => tag.id === id))
+      .filter((tag): tag is Tag => tag !== undefined)
+    setBank(pool)
+    setStored(committed)
+    setWanted(committed)
+    setStrays(current => ({ ...current, [field]: [] }))
+    return undefined
   }
 
   return <div class={c()}>
@@ -117,15 +142,16 @@ export function TagEditor ({ post }: TagEditorProps) {
       key={field}
       label={label}
       placeholder={placeholder}
-      value={drafts[field] ?? entriesOf(field, attached)}
+      value={[...entriesOf(field, wanted), ...strays[field] ?? []]}
       error={errors[field] ?? null}
       multiple
       creatable
       searchable
       removeItemBtnContent="✖️"
+      createOptionContent={query => `✨ create (${query})`}
       updateBehaviour={[['blur', 200]]}
-      onChange={value => { setDrafts(current => ({ ...current, [field]: Array.isArray(value) ? value : [value] })) }}
-      update={async value => await commit({ field, value })}>
+      onChange={value => { change({ field, value }) }}
+      update={async () => await commit(field)}>
       {entriesOf(field, bank).map(entry => <option key={entry} value={entry}>{entry}</option>)}
     </Select>)}
   </div>
