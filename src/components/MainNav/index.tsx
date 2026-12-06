@@ -17,12 +17,8 @@ export function MainNav () {
 
   // Random has no URL of its own: it reads the index, picks, and goes there. A `/random`
   // route would need a shell, and a shared link would land somewhere else on reload.
-  // Reading the whole index on each click is the point — it is one file the browser has
-  // cached by then, and a count held from an earlier read would miss a post that came of
-  // age since.
   async function goToRandomPost (): Promise<void> {
-    const posts = await data.visiblePosts()
-    const picked = posts[Math.floor(Math.random() * posts.length)]
+    const picked = await data.randomPost()
     if (picked !== undefined) navigate(picked.url)
   }
 

@@ -49,6 +49,18 @@ export async function visiblePosts (): Promise<built.PostIndexEntry[]> {
   return entries.filter(entry => mode.dev || isPublished(entry))
 }
 
+/**
+ * One post of the stream, picked at random.
+ *
+ * The whole index is read on each call, and that is the point: it is one file the browser
+ * has cached by then, and a list held from an earlier read would miss a post that came of
+ * age since.
+ */
+export async function randomPost (): Promise<built.PostIndexEntry | undefined> {
+  const entries = await visiblePosts()
+  return entries[Math.floor(Math.random() * entries.length)]
+}
+
 /** The posts whose moment has not come yet, soonest first — what `/pending` reads. */
 export async function pendingPosts (): Promise<built.Post[]> {
   const entries = await readJson<built.PostIndexEntry[]>('/data/posts.json')
