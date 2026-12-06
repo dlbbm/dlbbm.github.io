@@ -22,11 +22,11 @@ export async function attachedTo ({ postId }: { postId: PostId }): Promise<Ratin
   return (await ask<{ ratings: Ratings }>(`/api/posts/${postId}/ratings`)).ratings
 }
 
-/** `'irrelevant'` is a judgement of its own: this axis says nothing about this record. */
+/** A `null` level is a judgement of its own: this axis says nothing about this record. */
 export async function rate ({ postId, axisId, level }: {
   postId: PostId
   axisId: AxisId
-  level: RatingLevel | 'irrelevant'
+  level: RatingLevel | null
 }): Promise<Ratings> {
   return (await ask<{ ratings: Ratings }>(`/api/posts/${postId}/ratings/${axisId}`, {
     method: 'PUT',
@@ -35,7 +35,7 @@ export async function rate ({ postId, axisId, level }: {
   })).ratings
 }
 
-/** Back to never judged, which is not what rating an axis `'irrelevant'` says. */
+/** Back to never judged, which is not what a `null` level says. */
 export async function unrate ({ postId, axisId }: {
   postId: PostId
   axisId: AxisId

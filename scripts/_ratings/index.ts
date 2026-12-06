@@ -18,14 +18,14 @@ export function isLevel (value: unknown): value is RatingLevel {
 }
 
 /** `true` when the recording moved, which is what tells a caller to persist. */
-export function rate (recording: Recording, axisId: AxisId, level: RatingLevel | 'irrelevant'): boolean {
+export function rate (recording: Recording, axisId: AxisId, level: RatingLevel | null): boolean {
   if (recording.ratings[axisId]?.level === level) return false
   const rating: Rating = { level, ratedOn: toTimestamp(new Date()) }
   recording.ratings[axisId] = rating
   return true
 }
 
-/** Back to never judged, which is not what rating an axis `'irrelevant'` says. */
+/** Back to never judged, which is not what a `null` level says. */
 export function unrate (recording: Recording, axisId: AxisId): boolean {
   if (recording.ratings[axisId] === undefined) return false
   /* eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- the keys are a closed union, and absence is what « never judged » is stored as */

@@ -217,13 +217,13 @@ export function TagEditor ({ post }: TagEditorProps) {
     <div class={c('axes')}>
       {axes.all.map(axis => {
         const level = rated[axis.id]?.level
-        const isIrrelevant = level === 'irrelevant'
+        const isIrrelevant = level === null
         return <div key={axis.id} class={c('axis')}>
           <Options
             // remounted on the toggle, so unticking does not show the rating it deleted
             key={isIrrelevant ? 'irrelevant' : 'rating'}
             label={axis.id}
-            defaultValue={level === undefined || level === 'irrelevant' ? '' : `${level}`}
+            defaultValue={level === undefined || level === null ? '' : `${level}`}
             value={isIrrelevant ? '' : undefined}
             disabled={isIrrelevant}
             resetBtnContent="reset"
@@ -244,7 +244,7 @@ export function TagEditor ({ post }: TagEditorProps) {
             onChange={e => {
               const { checked } = e.currentTarget
               void queued(async () => checked
-                ? await ratings.rate({ postId: post.id, axisId: axis.id, level: 'irrelevant' })
+                ? await ratings.rate({ postId: post.id, axisId: axis.id, level: null })
                 : await ratings.unrate({ postId: post.id, axisId: axis.id }))
                 .catch(() => { setRatingsError('The rating server did not answer.') })
             }} />

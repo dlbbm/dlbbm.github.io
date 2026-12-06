@@ -125,8 +125,8 @@ app.put('/api/posts/:postId/ratings/:axisId', async (req: Request<{ postId: stri
     res.status(400).json({ error: 'No such axis' })
     return
   }
-  if (level !== 'irrelevant' && !isLevel(level)) {
-    res.status(400).json({ error: 'level is -2, -1, 1, 2 or irrelevant' })
+  if (level !== null && !isLevel(level)) {
+    res.status(400).json({ error: 'level is -2, -1, 1, 2 or null' })
     return
   }
 

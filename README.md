@@ -152,8 +152,8 @@ rows — git holds the history, so this holds what is ahead.
 `polished-raw`, `repetitive-developing`, `conventional-strange`. **Four degrees and no
 middle** — `-2 | -1 | 1 | 2` — because the trap the literature names is that raters avoid
 the extremes, so a five-level scale behaves like a three-level one; with no `0` to retreat
-to, a rating leans. `'irrelevant'` is a stored judgement and absence means « not rated
-yet », and `ratedOn` exists because one rater drifts over months — the research puts ten
+to, a rating leans. A `null` level is a stored judgement — this axis says nothing about
+this record — and absence means « not rated yet », and `ratedOn` exists because one rater drifts over months — the research puts ten
 to twenty of them at the threshold of a stable estimate, so these numbers are a point of
 view with a date on it, which the shape admits rather than hides. Valence and arousal are
 the two the research agrees on ([Russell's circumplex][circumplex], and a
@@ -249,7 +249,7 @@ the same control — and what it should actually be is the first thing to discus
 
 What the control has to carry, whatever it turns out to be: the two pole words as its
 labels, since `shared/axes` generates `very <low> | <low> | <high> | very <high>` from
-them; four positions with no neutral; a fifth state for `'irrelevant'`, which is a
+them; four positions with no neutral; a fifth state for a `null` level, which is a
 judgement and not an absence; and an unset state distinct from both. Nine of them on one
 post means the whole set has to be readable at a glance, so the editor's layout is part of
 the question rather than something to decide afterwards.

@@ -184,7 +184,7 @@ export type Song = {
  * identifies the entry and lives on {@link Post.sources}.
  * @property ratings - Where this take sits on each {@link AxisId}. A map rather than a
  * list, so one rating per axis is a shape rather than a rule to check, and an axis with
- * no entry has not been judged yet — which is not what `'irrelevant'` says.
+ * no entry has not been judged yet — which is not what a `null` level says.
  */
 export type Recording = {
   id: RecordingId
@@ -248,16 +248,16 @@ export type RatingLevel = -2 | -1 | 1 | 2
 /**
  * One recording's position on one axis.
  *
- * @property level - `'irrelevant'` is a judgement like any other — this axis says nothing
- * about this record — and is stored rather than left absent, absence being what « not
- * rated yet » means.
+ * @property level - `null` is a judgement like any other — this axis says nothing about
+ * this record — and is stored rather than left absent, absence being what « not rated
+ * yet » means.
  * @property ratedOn - When the judgement was made. A single rater drifts over months, and
  * the research puts ten to twenty of them at the threshold of a stable estimate, so one
  * person's scale is a point of view with a date on it. A revision moves this rather than
  * appending: the history of a judgement is not kept.
  */
 export type Rating = {
-  level: RatingLevel | 'irrelevant'
+  level: RatingLevel | null
   ratedOn: Timestamp
 }
 

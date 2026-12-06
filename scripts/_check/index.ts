@@ -102,7 +102,7 @@ export function findDanglingReferences (db: Db): Finding[] {
       })
     }
     for (const [axisId, rating] of Object.entries(recording.ratings)) {
-      if (rating === undefined || rating.level === 'irrelevant' || LEVELS.has(rating.level)) continue
+      if (rating === undefined || rating.level === null || LEVELS.has(rating.level)) continue
       findings.push({
         where: `recording ${recording.id}`,
         says: `ratings ${axisId} is at ${String(rating.level)}, which is no level`
