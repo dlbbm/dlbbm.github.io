@@ -10,6 +10,7 @@
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
+import * as axes from '../../shared/axes/index.js'
 import type { Artist, Recording, Slug, Song, Tag } from '../../shared/types/index.js'
 import { CWD, FILES, REVIEWED_DUPLICATE_PAIRS_FILE } from '../_config/index.js'
 import type { Db } from '../_db/index.js'
@@ -20,6 +21,10 @@ export type Finding = {
   where: string
   says: string
 }
+
+// The data is hand-editable and a level is a number, so neither the closed union of
+// `AxisId` nor that of `RatingLevel` survives a file someone typed into.
+const LEVELS = new Set<number>([-2, -1, 1, 2])
 
 function duplicatedIds (records: Array<{ id: string }>): string[] {
   const seen = new Set<string>()
@@ -88,6 +93,20 @@ export function findDanglingReferences (db: Db): Finding[] {
           says: `${field} holds ${id}, which is in no artist`
         })
       }
+    }
+    for (const axisId of Object.keys(recording.ratings)) {
+      if (axes.find(axisId) !== undefined) continue
+      findings.push({
+        where: `recording ${recording.id}`,
+        says: `ratings holds ${axisId}, which is no axis`
+      })
+    }
+    for (const [axisId, rating] of Object.entries(recording.ratings)) {
+      if (rating === undefined || rating.level === 'irrelevant' || LEVELS.has(rating.level)) continue
+      findings.push({
+        where: `recording ${recording.id}`,
+        says: `ratings ${axisId} is at ${String(rating.level)}, which is no level`
+      })
     }
     for (const source of recording.sources) {
       if (source.nature !== 'file') continue
