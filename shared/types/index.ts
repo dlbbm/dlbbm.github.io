@@ -182,6 +182,9 @@ export type Song = {
  * @property sources - Where to hear it, and what it is the same thing as elsewhere — a
  * MusicBrainz recording, say. Never the permalink of the entry it was found on: that
  * identifies the entry and lives on {@link Post.sources}.
+ * @property ratings - Where this take sits on each {@link AxisId}. A map rather than a
+ * list, so one rating per axis is a shape rather than a rule to check, and an axis with
+ * no entry has not been judged yet — which is not what `'irrelevant'` says.
  */
 export type Recording = {
   id: RecordingId
@@ -197,6 +200,7 @@ export type Recording = {
   durationMs: number | null
   sources: Source[]
   tagIds: TagId[]
+  ratings: Partial<Record<AxisId, Rating>>
 }
 
 /**
@@ -212,6 +216,49 @@ export type Artist = {
   name: string
   nameAliases: string[]
   sources: IdentitySource[]
+}
+
+/**
+ * A bipolar axis a recording is positioned on, named by its two poles in that order: the
+ * negative levels are the first word, the positive ones the second.
+ *
+ * A closed list, unlike {@link Tag.group}, and the difference is deliberate: a tag group
+ * is whatever the tagging turns out to need, while these nine were decided once, so an
+ * axis nobody declared should not typecheck. The poles themselves, and the four labels
+ * they generate, live in `shared/axes`.
+ */
+export type AxisId =
+  | 'calm-energetic'
+  | 'dark-bright'
+  | 'easy-tense'
+  | 'present-nostalgic'
+  | 'sparse-dense'
+  | 'acoustic-electronic'
+  | 'polished-raw'
+  | 'repetitive-developing'
+  | 'conventional-strange'
+
+/**
+ * Four degrees and no middle, which is the whole point of the scale: there is no `0` to
+ * retreat to, so a rating leans. `-2` and `-1` are the axis' first pole, `1` and `2` its
+ * second, and the magnitude is the `very`.
+ */
+export type RatingLevel = -2 | -1 | 1 | 2
+
+/**
+ * One recording's position on one axis.
+ *
+ * @property level - `'irrelevant'` is a judgement like any other — this axis says nothing
+ * about this record — and is stored rather than left absent, absence being what « not
+ * rated yet » means.
+ * @property ratedOn - When the judgement was made. A single rater drifts over months, and
+ * the research puts ten to twenty of them at the threshold of a stable estimate, so one
+ * person's scale is a point of view with a date on it. A revision moves this rather than
+ * appending: the history of a judgement is not kept.
+ */
+export type Rating = {
+  level: RatingLevel | 'irrelevant'
+  ratedOn: Timestamp
 }
 
 /**
