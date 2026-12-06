@@ -109,6 +109,16 @@ app.post('/api/posts/:postId/tags', async (req: Request<{ postId: string }>, res
   res.json({ tag, tagIds: recording.tagIds })
 })
 
+app.get('/api/posts/:postId/ratings', async (req: Request<{ postId: string }>, res: Response) => {
+  const db = await readDb()
+  const recording = recordingOfPost(req.params.postId, db)
+  if (recording === null) {
+    res.status(404).json({ error: 'No such post' })
+    return
+  }
+  res.json({ ratings: recording.ratings })
+})
+
 app.put('/api/posts/:postId/ratings/:axisId', async (req: Request<{ postId: string, axisId: string }>, res: Response) => {
   const { level } = req.body as { level?: unknown }
   if (!isAxisId(req.params.axisId)) {
