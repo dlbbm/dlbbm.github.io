@@ -198,22 +198,24 @@ export function TagEditor ({ post }: TagEditorProps) {
   }
 
   return <div class={c()}>
-    {fields.map(({ name: field, label, placeholder }) => <Select
-      key={field}
-      label={label}
-      placeholder={placeholder}
-      value={[...entriesOf(field, wanted), ...strays[field] ?? []]}
-      error={errors[field] ?? null}
-      multiple
-      creatable
-      searchable
-      removeItemBtnContent="✖️"
-      createOptionContent={query => `✨ create (${query})`}
-      updateBehaviour={[['change', 200], ['blur', 0]]}
-      onChange={value => { change({ field, value }) }}
-      update={async () => await commit(field)}>
-      {entriesOf(field, bank).map(entry => <option key={entry} value={entry}>{entry}</option>)}
-    </Select>)}
+    <div class={c('fields')}>
+      {fields.map(({ name: field, label, placeholder }) => <Select
+        key={field}
+        label={label}
+        placeholder={placeholder}
+        value={[...entriesOf(field, wanted), ...strays[field] ?? []]}
+        error={errors[field] ?? null}
+        multiple
+        creatable
+        searchable
+        removeItemBtnContent="✖️"
+        createOptionContent={query => `✨ create (${query})`}
+        updateBehaviour={[['change', 200], ['blur', 0]]}
+        onChange={value => { change({ field, value }) }}
+        update={async () => await commit(field)}>
+        {entriesOf(field, bank).map(entry => <option key={entry} value={entry}>{entry}</option>)}
+      </Select>)}
+    </div>
     <div class={c('axes')}>
       {axes.all.map(axis => {
         const level = rated[axis.id]?.level

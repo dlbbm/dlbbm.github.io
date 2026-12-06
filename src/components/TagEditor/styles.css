@@ -6,12 +6,19 @@
   display: flex;
   flex-direction: column;
   max-width: var(--post-media-max-width);
+  gap: var(--gap-4);
+}
+
+.tag-editor__fields {
+  display: flex;
+  flex-direction: column;
   gap: var(--gap-3);
 }
 
-/* One line per axis: the poles, the four degrees, its reset, its irrelevant box. The
-   label column is fixed so the nine bars start on the same vertical — mono, so 22ch is
-   the longest id. */
+/* One line per axis: the poles, the four degrees, its reset, its irrelevant box. Two
+   fixed columns hold the nine lines together — the label, and a floor under each degree
+   so a four-letter pole and a « very » one read as the same control. Mono, so a `ch` is
+   exactly one character. */
 .tag-editor__axes {
   display: flex;
   flex-direction: column;
@@ -32,6 +39,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gap-2);
+}
+
+.tag-editor__axis .mf-options__option {
+  min-width: calc(15ch + var(--mfui-form-item-field-padding) * 2);
 }
 
 .tag-editor__axis .mf-options,
