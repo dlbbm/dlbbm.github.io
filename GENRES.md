@@ -21,11 +21,21 @@ is not a sound. This is why there is no `Indie Rock` and no `Indie Pop`: « indi
 distribution fact. Strip the word from Indie Rock and what is left is Rock, so nothing is
 lost by folding it in.
 
-**Name the result, never the means that usually produces it.** A sharper form of the rule
-above, and the one this file has broken most often: `Folk` once named who was holding the
-instrument, `Electronic` once named the gear, `Rock` once named which instruments. Each
-described the usual way of delivering a sound rather than the sound, and each let a record
-in — or kept it out — for a reason nobody can hear.
+`New Wave` is refused on the same ground, and it is the clearest case of it. The acts it
+covers share a moment — roughly 1978 to 1984 — and a posture toward punk, not a texture:
+Talking Heads, The Police, Devo, Depeche Mode, Duran Duran, Joy Division and Taxi Girl
+have no criterion in common. The term was pushed by labels to sell punk-adjacent bands to
+radio stations that would not touch the word punk, which is commercial positioning rather
+than a sound. Nothing is misfiled without it, so it decomposes like « variété française »
+— a genre reached by criterion, plus an era, plus a scene once those groups exist.
+
+**Name the result, never the means that usually produces it, nor a property it merely
+usually has.** A sharper form of the rule above, and the one this file has broken most
+often: `Folk` once named who was holding the instrument, `Electronic` once named the gear,
+`Rock` once named which instruments and then, correcting that, named saturation — which
+most rock has and post-punk does not. Each described the usual way of delivering a sound
+rather than the sound, and each let a record in, or kept it out, for a reason nobody can
+hear.
 
 **A criterion is never an intention.** « No mainstream ambition » is unobservable, and
 success falsifies it — a bedroom upload that goes to number one has not changed genre.
@@ -82,45 +92,51 @@ instead — `genre/Pop`, with geography and era once those groups exist.
 
 # Rock
 
-The `Pop` song form carried by an amplified, saturated, mid-forward texture over a
-backbeat — and, where the weight leaves the song altogether, that same texture carrying a
-groove, a riff, or nothing but itself.
+The `Pop` song form carried by percussive attack over an articulated backbeat — struck or
+plucked sound with a hard forward transient, nothing legato — and, where the weight leaves
+the song altogether, that same attack carrying a groove, a riff, or nothing but itself.
 
 A specialization of `Pop` across most of its range, which is why the overlap between the
 two is settled by specificity and not by the dual-tag rule: a melody-first rock single
 meets both criteria in full, and the answer is `Rock` alone. Indie Rock is here too, for
 the reason further up.
 
-**The texture, and never the instruments that usually make it.** Electric guitar, bass and
-drums are how rock has delivered saturation and drive for seventy years, which does not
-make them the criterion — a distorted synth delivers the same thing, and nobody files
-Suicide, *Head Like a Hole* or a guitarless Death From Above 1979 as `Electronic`. Hanni
-El Khatib's *Born Brown* is the case: no electric guitar on it at all, synth and distortion
-in its place, and saturation over drive is `Rock` whatever is generating it.
+**Attack and drive, never the instruments and never the saturation.** Electric guitar,
+bass and drums are how rock has delivered this for seventy years and they are not the
+criterion — Hanni El Khatib's *Born Brown* has no electric guitar on it at all, synth and
+distortion in its place, and it is `Rock` all the same. **Saturation is not the criterion
+either**, which this file got wrong once: post-punk spent its whole project stripping rock
+of warmth and staying rock. Television's *Marquee Moon*, Talking Heads' *Psycho Killer*,
+Joy Division's *Transmission*, Gang of Four, Wire, early Cure are thin, clean and trebly,
+and nobody files them anywhere else. Saturation is one common way to thicken the attack,
+and that is all it is.
 
-**What decides is whether that texture is carrying the song.** Patrick Coutin's
-*J'ai regardé les filles* is the other case — a refrain anyone can sing and a hit on any
-radio, so `Pop` is fully met, with an electric guitar at the center of it, so `Rock` is
-the more specific answer. **The register corroborates and never decides**: it is the
-nearest thing in this file to an intention, and the rules above forbid those. A polished
-ballad is not `Rock` because an electric guitar is audible on it, and a pop record is not
-`Rock` because it carries a guitar sample that bears no weight.
+**What decides is whether that attack is carrying the song.** Patrick Coutin's
+*J'ai regardé les filles* is the plain case — a refrain anyone can sing and a hit on any
+radio, so `Pop` is fully met, with a guitar driving it, so `Rock` is the more specific
+answer. **The register corroborates and never decides**: it is the nearest thing in this
+file to an intention, and the rules above forbid those. A polished ballad is not `Rock`
+because an electric guitar is audible on it, and a pop record is not `Rock` because it
+carries a guitar sample that bears no weight. What a « punk aesthetic » or an « energy »
+turns out to name, every time it has come up here, is the attack — a vague word sitting on
+an audible criterion.
 
 Skinshape's *Ananda* is the far edge: analog texture with dub and library-music
 inflections, often instrumental-leaning, so the weight sits on the groove and `Pop` is not
 met at all. `Rock` stands on its own there.
 
-**The seam with `Electronic` is real and not crisp.** Saturation and drive put the two
-rows next to each other, industrial sitting directly on the join. What separates them is
-the backbeat and the riff architecture against sound design as a loop — and some records
-will simply be arguable.
+**The seam with `Electronic` is real and not crisp.** Attack and drive put the two rows
+next to each other, industrial sitting directly on the join. What separates them is the
+backbeat and the riff architecture against sound design as a loop — and some records will
+simply be arguable.
 
 # Alt-Pop
 
 The `Pop` song form, keeping what mainstream pop smooths away — a vocal sunk into the mix,
 a timbre interesting rather than pleasant, a chorus withheld, dead space left in the
 arrangement. The same form declining the legibility, and like `Rock` a specialization of
-`Pop` rather than a neighbor of it.
+`Pop` rather than a neighbor of it — though not of `Rock`, which measures what carries a
+record where this measures how it addresses you. The two combine, and often do.
 
 Art pop and alt pop are not two rows. Art pop's criterion is compositional ambition, which
 is a different axis and often an expensive one — Scott Walker, Kate Bush, Talk Talk, Björk
@@ -239,6 +255,15 @@ than an awkward fit.
 **A nested pair is not a two-row case.** `Pop` with `Rock`, or `Pop` with `Alt-Pop`, is
 settled by specificity above and resolves to the specific row alone. What follows is the
 other kind of overlap: two criteria measuring different things, both of them fully met.
+
+**`Rock` and `Alt-Pop` are not siblings on one axis, so the pair is allowed.** Both
+specialize `Pop`, but they measure different things — `Rock` what carries the record,
+`Alt-Pop` how it addresses you — so a record can be driven by its attack *and* refuse
+pop's legibility. Taxi Girl's *Cherchez le garçon* is the case: the attack and the
+mechanical drive are there, and so is the cold thin production and Darc's flat detached
+vocal, which is the salient half and the one `Rock` alone would lose. Most of post-punk
+and cold wave sits here. Coutin stays `Rock` alone, being entirely legible, and Baxter
+Dury stays `Alt-Pop` alone, nothing driving him.
 
 **`Folk` and `Chanson` are orthogonal, and the pair is routine.** One measures texture and
 architecture, the other the relationship between words and music, so a recording can meet
