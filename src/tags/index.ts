@@ -11,7 +11,7 @@ import type { PostId, Tag, TagId } from '../../shared/types/index.js'
 import * as mode from '../mode/index.js'
 
 async function ask<T> (path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${mode.tagsServerUrl}${path}`, init)
+  const response = await fetch(`${mode.devServerUrl}${path}`, init)
   if (!response.ok) throw new Error(`${path} answered ${response.status}.`)
   return await response.json() as T
 }

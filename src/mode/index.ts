@@ -18,7 +18,7 @@
 export const dev: boolean = process.env.DLBBM_MODE !== 'production'
 
 /**
- * Where the dev-only tag server answers — `TAGS_SERVER_PORT`'s own default, since the two
+ * Where the dev-only server answers — `DEV_SERVER_PORT`'s own default, since the two
  * halves have to agree and neither should be read off the other.
  */
-export const tagsServerUrl: string = process.env.DLBBM_TAGS_SERVER ?? 'http://localhost:3001'
+export const devServerUrl: string = process.env.DLBBM_DEV_SERVER ?? 'http://localhost:3001'

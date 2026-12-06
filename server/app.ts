@@ -16,7 +16,7 @@ import type { Tag } from '../shared/types/index.js'
 import { append, readDb, write } from '../scripts/_db/index.js'
 import { attachTag, detachTag, resolveTag } from '../scripts/_tags/index.js'
 
-const PORT = Number(process.env.TAGS_SERVER_PORT ?? 3001)
+const PORT = Number(process.env.DEV_SERVER_PORT ?? 3001)
 
 const app = express()
 app.use(cors())
@@ -44,6 +44,36 @@ app.get('/api/posts/:postId/tags', async (req: Request<{ postId: string }>, res:
     .map(tagId => db.tags.find(candidate => candidate.id === tagId))
     .filter(tag => tag !== undefined)
   res.json({ tags })
+})
+
+/** Every stored record the post reaches, raw, for the dev-only reader that shows them. */
+app.get('/api/posts/:postId/records', async (req: Request<{ postId: string }>, res: Response) => {
+  const db = await readDb()
+  const post = db.posts.find(candidate => candidate.id === req.params.postId)
+  if (post === undefined) {
+    res.status(404).json({ error: 'No such post' })
+    return
+  }
+  const recording = db.recordings.find(candidate => candidate.id === post.recordingId)
+  const song = db.songs.find(candidate => candidate.id === recording?.songId)
+  const derivedFrom = db.songs.filter(candidate => song?.derivedFromSongIds.includes(candidate.id) === true)
+  const artistIds = new Set([
+    ...recording?.byArtistIds ?? [],
+    ...recording?.featuringArtistIds ?? [],
+    ...recording?.remixedByArtistIds ?? [],
+    ...song?.originalArtistIds ?? [],
+    ...derivedFrom.flatMap(candidate => candidate.originalArtistIds)
+  ])
+  const artists = db.artists.filter(candidate => artistIds.has(candidate.id))
+  res.json({
+    post,
+    recording: recording ?? null,
+    song: song ?? null,
+    derivedFrom,
+    artists,
+    tags: db.tags.filter(candidate => recording?.tagIds.includes(candidate.id) === true),
+    slugs: db.slugs.filter(candidate => artistIds.has(candidate.targetId))
+  })
 })
 
 app.post('/api/posts/:postId/tags', async (req: Request<{ postId: string }>, res: Response) => {
