@@ -1,0 +1,46 @@
+/* The fields lay themselves out, so the gap replaces the margin @mfui puts between two
+   consecutive form items rather than adding to it. */
+.tag-editor {
+  --mfui-form-item-margin-top: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-3);
+}
+
+.tag-editor__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap-4);
+  font-family: var(--ff-mono);
+  font-size: var(--fs-3);
+  line-height: var(--lh-3);
+}
+
+.tag-editor__step {
+  padding: 0;
+  border-style: none;
+  background-color: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tag-editor__word {
+  text-decoration: var(--underline-line) var(--underline-thickness) var(--underline-style) transparent;
+  text-underline-offset: var(--underline-offset);
+  transition: text-decoration-color var(--duration-s);
+}
+
+.tag-editor__step:not(.tag-editor__step--inert):hover .tag-editor__word,
+.tag-editor__step:not(.tag-editor__step--inert):focus-visible .tag-editor__word {
+  text-decoration-color: var(--underline-color);
+}
+
+/* There is no post that way, so the word stays — it says where the stream ends — and
+   nothing about it answers a pointer. */
+.tag-editor__step.tag-editor__step--inert { cursor: default; }

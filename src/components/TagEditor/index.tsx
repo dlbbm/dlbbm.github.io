@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'preact/hooks'
+import { Link, useLocation } from 'wouter-preact'
 import { clss } from '@design-edito/tools/agnostic/css/clss/index.js'
 import { Select } from '@mxfb/tools/components/form-items/Select/index.js'
 import type * as built from '../../../shared/types/built.js'
 import type { Tag } from '../../../shared/types/index.js'
+import * as data from '../../data/index.js'
 import * as tags from '../../tags/index.js'
+import './styles.css'
 
 const c = clss('tag-editor')
 
@@ -55,6 +58,24 @@ function findPair (pool: Tag[], wanted: GroupAndName): Tag | undefined {
   return pool.find(tag => samePair(tag, wanted))
 }
 
+// The chevron sits outside the word the underline is drawn under, as on the feed: a line
+// running beneath an arrow reads as part of the arrow.
+function Step ({ label, href, onClick, chevron }: {
+  label: string
+  href?: string
+  onClick?: () => void
+  chevron?: 'before' | 'after'
+}) {
+  const content = <>
+    {chevron === 'before' ? <span class={c('word-chevron')}>{'‹ '}</span> : null}
+    <span class={c('word')}>{label}</span>
+    {chevron === 'after' ? <span class={c('word-chevron')}>{' ›'}</span> : null}
+  </>
+  if (href !== undefined) return <Link href={href} className={c('step')}>{content}</Link>
+  if (onClick !== undefined) return <button class={c('step')} type="button" onClick={onClick}>{content}</button>
+  return <span class={c('step', 'inert')}>{content}</span>
+}
+
 export type TagEditorProps = {
   post: built.Post
 }
@@ -74,6 +95,12 @@ export function TagEditor ({ post }: TagEditorProps) {
   const [wanted, setWanted] = useState<Tag[]>(post.tags)
   const [strays, setStrays] = useState<Partial<Record<FieldName, string[]>>>({})
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({})
+  const [stream, setStream] = useState<built.PostIndexEntry[]>([])
+  const [, navigate] = useLocation()
+
+  useEffect(() => {
+    void data.visiblePosts().then(setStream).catch(() => { setStream([]) })
+  }, [])
 
   // The built post seeds all three above, so a field has something to show before this
   // lands; `dist/data` is a snapshot, so the server is what says what is really there.
@@ -137,6 +164,15 @@ export function TagEditor ({ post }: TagEditorProps) {
     return undefined
   }
 
+  const place = stream.findIndex(entry => entry.id === post.id)
+  const previous = place > 0 ? stream[place - 1] : undefined
+  const next = place >= 0 ? stream[place + 1] : undefined
+
+  async function goToRandomPost (): Promise<void> {
+    const picked = await data.randomPost()
+    if (picked !== undefined) navigate(picked.url)
+  }
+
   return <div class={c()}>
     {fields.map(({ name: field, label, placeholder }) => <Select
       key={field}
@@ -154,5 +190,10 @@ export function TagEditor ({ post }: TagEditorProps) {
       update={async () => await commit(field)}>
       {entriesOf(field, bank).map(entry => <option key={entry} value={entry}>{entry}</option>)}
     </Select>)}
+    <nav class={c('nav')}>
+      <Step label="prev" href={previous?.url} chevron="before" />
+      <Step label="random" onClick={() => { void goToRandomPost() }} />
+      <Step label="next" href={next?.url} chevron="after" />
+    </nav>
   </div>
 }
