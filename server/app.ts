@@ -12,8 +12,9 @@ import http from 'node:http'
 import cors from 'cors'
 import express, { type Request, type Response } from 'express'
 import { styles } from '@design-edito/tools/agnostic/misc/logs/styles/index.js'
-import type { Tag } from '../shared/types/index.js'
-import { append, readDb, write } from '../scripts/_db/index.js'
+import type { Recording, Tag } from '../shared/types/index.js'
+import { append, readDb, write, type Db } from '../scripts/_db/index.js'
+import { isAxisId, isLevel, rate, unrate } from '../scripts/_ratings/index.js'
 import { attachTag, detachTag, resolveTag } from '../scripts/_tags/index.js'
 
 const PORT = Number(process.env.DEV_SERVER_PORT ?? 3001)
@@ -21,6 +22,17 @@ const PORT = Number(process.env.DEV_SERVER_PORT ?? 3001)
 const app = express()
 app.use(cors())
 app.use(express.json())
+
+/**
+ * The recording a post carries, which is what every write here lands on. `null` covers a
+ * post that is not there and a post whose recording is not either — the second being a
+ * dangling reference `data:check` reports, never a state a caller can do anything about.
+ */
+function recordingOfPost (postId: string, db: Db): Recording | null {
+  const post = db.posts.find(candidate => candidate.id === postId)
+  if (post === undefined) return null
+  return db.recordings.find(candidate => candidate.id === post.recordingId) ?? null
+}
 
 app.get('/api/tags', async (req: Request, res: Response) => {
   const db = await readDb()
@@ -30,14 +42,9 @@ app.get('/api/tags', async (req: Request, res: Response) => {
 
 app.get('/api/posts/:postId/tags', async (req: Request<{ postId: string }>, res: Response) => {
   const db = await readDb()
-  const post = db.posts.find(candidate => candidate.id === req.params.postId)
-  if (post === undefined) {
+  const recording = recordingOfPost(req.params.postId, db)
+  if (recording === null) {
     res.status(404).json({ error: 'No such post' })
-    return
-  }
-  const recording = db.recordings.find(candidate => candidate.id === post.recordingId)
-  if (recording === undefined) {
-    res.status(404).json({ error: 'No such recording' })
     return
   }
   const tags = recording.tagIds
@@ -84,14 +91,9 @@ app.post('/api/posts/:postId/tags', async (req: Request<{ postId: string }>, res
   }
 
   const db = await readDb()
-  const post = db.posts.find(candidate => candidate.id === req.params.postId)
-  if (post === undefined) {
+  const recording = recordingOfPost(req.params.postId, db)
+  if (recording === null) {
     res.status(404).json({ error: 'No such post' })
-    return
-  }
-  const recording = db.recordings.find(candidate => candidate.id === post.recordingId)
-  if (recording === undefined) {
-    res.status(404).json({ error: 'No such recording' })
     return
   }
 
@@ -107,16 +109,58 @@ app.post('/api/posts/:postId/tags', async (req: Request<{ postId: string }>, res
   res.json({ tag, tagIds: recording.tagIds })
 })
 
-app.delete('/api/posts/:postId/tags/:tagId', async (req: Request<{ postId: string, tagId: string }>, res: Response) => {
+app.put('/api/posts/:postId/ratings/:axisId', async (req: Request<{ postId: string, axisId: string }>, res: Response) => {
+  const { level } = req.body as { level?: unknown }
+  if (!isAxisId(req.params.axisId)) {
+    res.status(400).json({ error: 'No such axis' })
+    return
+  }
+  if (level !== 'irrelevant' && !isLevel(level)) {
+    res.status(400).json({ error: 'level is -2, -1, 1, 2 or irrelevant' })
+    return
+  }
+
   const db = await readDb()
-  const post = db.posts.find(candidate => candidate.id === req.params.postId)
-  if (post === undefined) {
+  const recording = recordingOfPost(req.params.postId, db)
+  if (recording === null) {
     res.status(404).json({ error: 'No such post' })
     return
   }
-  const recording = db.recordings.find(candidate => candidate.id === post.recordingId)
-  if (recording === undefined) {
-    res.status(404).json({ error: 'No such recording' })
+
+  if (rate(recording, req.params.axisId, level)) {
+    await write('recordings', db.recordings.map(candidate =>
+      candidate.id === recording.id ? recording : candidate))
+    console.log(styles.light(`> ${req.params.axisId} ${String(level)} on recording ${recording.id}`))
+  }
+  res.json({ ratings: recording.ratings })
+})
+
+app.delete('/api/posts/:postId/ratings/:axisId', async (req: Request<{ postId: string, axisId: string }>, res: Response) => {
+  if (!isAxisId(req.params.axisId)) {
+    res.status(400).json({ error: 'No such axis' })
+    return
+  }
+
+  const db = await readDb()
+  const recording = recordingOfPost(req.params.postId, db)
+  if (recording === null) {
+    res.status(404).json({ error: 'No such post' })
+    return
+  }
+
+  if (unrate(recording, req.params.axisId)) {
+    await write('recordings', db.recordings.map(candidate =>
+      candidate.id === recording.id ? recording : candidate))
+    console.log(styles.light(`> ${req.params.axisId} unrated on recording ${recording.id}`))
+  }
+  res.json({ ratings: recording.ratings })
+})
+
+app.delete('/api/posts/:postId/tags/:tagId', async (req: Request<{ postId: string, tagId: string }>, res: Response) => {
+  const db = await readDb()
+  const recording = recordingOfPost(req.params.postId, db)
+  if (recording === null) {
+    res.status(404).json({ error: 'No such post' })
     return
   }
 
