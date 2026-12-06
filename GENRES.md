@@ -1,15 +1,13 @@
 # Genres
 
-The `genre` tag group, and what each row means. One section per tag, plus the rules that
-place a record in one.
+The `genre` tag group, and what each row means. One section per tag in
+[`data/tags.ndjson`](./data/tags.ndjson), plus the rules that place a record in one. A tag
+is minted by the editor the first time a record is qualified with it, rather than written
+in by hand.
 
 Prose for now: a `Tag` carries an `id`, a `name` and a `group` and nothing else, so there
 is nowhere in the model to put a line of description. When there is, these sections
 collapse into it and this file goes away.
-
-`Chanson` is described here before it exists in [`data/tags.ndjson`](./data/tags.ndjson):
-a tag is minted by the editor the first time a record is qualified with it, rather than
-written in by hand.
 
 # The rules
 
@@ -23,6 +21,12 @@ is not a sound. This is why there is no `Indie Rock` and no `Indie Pop`: « indi
 distribution fact. Strip the word from Indie Rock and what is left is Rock, so nothing is
 lost by folding it in.
 
+**Name the result, never the means that usually produces it.** A sharper form of the rule
+above, and the one this file has broken most often: `Folk` once named who was holding the
+instrument, `Electronic` once named the gear, `Rock` once named which instruments. Each
+described the usual way of delivering a sound rather than the sound, and each let a record
+in — or kept it out — for a reason nobody can hear.
+
 **A criterion is never an intention.** « No mainstream ambition » is unobservable, and
 success falsifies it — a bedroom upload that goes to number one has not changed genre.
 Where that reading is tempting, the thing actually being heard is production and address:
@@ -31,7 +35,8 @@ what mainstream pop smooths away, and whom the record speaks to.
 **A genre belongs to a recording, not to an artist.** Tags attach to the recording a post
 carries, so a catalog never overrides the record in front of you. Brel orchestrated and
 Brel with a guitar are two answers, both correct, and an act whose work spans two rows is
-the normal case rather than something to reconcile.
+the normal case rather than something to reconcile: Polo & Pan are `Pop` on *Canopée* and
+`Electronic` on *Dragon Pom Z*.
 
 **The center of gravity places a record between the families.** A song carried by a vocal
 melody over a verse/chorus architecture belongs to the pop family; one carried by its
@@ -77,8 +82,8 @@ instead — `genre/Pop`, with geography and era once those groups exist.
 
 # Rock
 
-The `Pop` song form carried by electric guitar, bass and drums, in rock's thematic
-register — and, where the weight leaves the song altogether, that same texture carrying a
+The `Pop` song form carried by an amplified, saturated, mid-forward texture over a
+backbeat — and, where the weight leaves the song altogether, that same texture carrying a
 groove, a riff, or nothing but itself.
 
 A specialization of `Pop` across most of its range, which is why the overlap between the
@@ -86,17 +91,29 @@ two is settled by specificity and not by the dual-tag rule: a melody-first rock 
 meets both criteria in full, and the answer is `Rock` alone. Indie Rock is here too, for
 the reason further up.
 
-**What decides is whether that texture is carrying the song.** Patrick Coutin's
-*J'ai regardé les filles* is the case — a refrain anyone can sing and a hit on any radio,
-so `Pop` is fully met, with an electric guitar at the center of it, so `Rock` is the more
-specific answer. **The register corroborates and never decides**: it is the nearest thing
-in this file to an intention, and the rules above forbid those. A polished ballad is not
-`Rock` because an electric guitar is audible on it, and a pop record is not `Rock` because
-it carries a guitar sample that bears no weight.
+**The texture, and never the instruments that usually make it.** Electric guitar, bass and
+drums are how rock has delivered saturation and drive for seventy years, which does not
+make them the criterion — a distorted synth delivers the same thing, and nobody files
+Suicide, *Head Like a Hole* or a guitarless Death From Above 1979 as `Electronic`. Hanni
+El Khatib's *Born Brown* is the case: no electric guitar on it at all, synth and distortion
+in its place, and saturation over drive is `Rock` whatever is generating it.
 
-Skinshape's *Ananda* is the other edge: analog texture with dub and library-music
+**What decides is whether that texture is carrying the song.** Patrick Coutin's
+*J'ai regardé les filles* is the other case — a refrain anyone can sing and a hit on any
+radio, so `Pop` is fully met, with an electric guitar at the center of it, so `Rock` is
+the more specific answer. **The register corroborates and never decides**: it is the
+nearest thing in this file to an intention, and the rules above forbid those. A polished
+ballad is not `Rock` because an electric guitar is audible on it, and a pop record is not
+`Rock` because it carries a guitar sample that bears no weight.
+
+Skinshape's *Ananda* is the far edge: analog texture with dub and library-music
 inflections, often instrumental-leaning, so the weight sits on the groove and `Pop` is not
-met at all. `Rock` stands on its own there, and it is not Alt-Pop.
+met at all. `Rock` stands on its own there.
+
+**The seam with `Electronic` is real and not crisp.** Saturation and drive put the two
+rows next to each other, industrial sitting directly on the join. What separates them is
+the backbeat and the riff architecture against sound design as a loop — and some records
+will simply be arguable.
 
 # Alt-Pop
 
@@ -142,21 +159,51 @@ orchestras were guitar and voice.
 # Chanson
 
 The lyric is the content and the music is its setting. Text-primacy, the singer as a
-*diseur* — « literature in music » is the whole of the criterion.
+*diseur*.
 
-A relationship between words and music, and not a nationality. The archive's instances
-will be mostly French and the criterion is not: Waits, Cohen, Nick Cave, Scott Walker
-singing Brel are the same relationship in another language.
+**The test is the text's primacy, never its merit.** Not whether the words are good —
+whether they are carrying the record, the music serving them rather than standing beside
+them. That is a structural judgement and it crosses a language barrier, where an aesthetic
+one does not: *Famous Blue Raincoat* is audibly a text being delivered and *Like a Rolling
+Stone* is audibly a band playing, with nobody's poetry adjudicated either way.
 
-Brel, Brassens and Ferré are the core of it. Adamo is not, which is the second and
-independent reason *Tombe la neige* is `Pop` alone — « tombe la neige, tu ne viendras pas
-ce soir » is a mood, not a text — though another Adamo recording may well earn it. Trenet
-earns it alongside `Pop`.
+A relationship between words and music, and not a nationality — which is why the row is
+not reserved to French, tempting as that is. Narrowing a criterion to what one listener
+judges best would describe the listener and not the music, systematically and invisibly.
+`Rating` is where a point of view belongs, and it says as much in its own documentation.
+
+Brel, Brassens and Ferré are the core of it. Cohen is as strong a case as any of them, a
+published poet a decade before his first record and the music an explicit setting; he
+recorded *The Partisan* half in French, so the lineage is not even indirect. Waits splits
+at *Swordfishtrombones* — the piano years are text-primary, and after it the sound becomes
+the content. Dylan splits hardest, the Nobel settling nothing since primacy is not merit:
+the acoustic narrative songs are here, often with `Folk` beside them, while the 1965
+electric records are `Rock`.
+
+Adamo is not here, which is the second and independent reason *Tombe la neige* is `Pop`
+alone — « tombe la neige, tu ne viendras pas ce soir » is a mood, not a text — though
+another Adamo recording may well earn it. Trenet earns it alongside `Pop`.
 
 # Electronic
 
-Sound produced and shaped by electronic means as a compositional act, not merely recorded
-by electronic means.
+The synthesized sound design and the groove carry the record: the track is the subject,
+rather than a song delivered by electronic means.
+
+**A sibling of `Pop` and not a layer beneath it.** Read as a means — « made with
+synthesizers and a sequencer » — it would hold almost every pop record of the last thirty
+years, Rihanna included, and partition nothing. So a song-led record is `Pop` or `Alt-Pop`
+whatever the gear, and a record led by its sound design is here. Daft Punk is the split
+inside one act: *Get Lucky* is `Pop`, *Da Funk* is `Electronic`.
+
+Electronics being audible is not electronics carrying the record, and a pop song with
+electronic production under it is not tagged here — the same reason a pop record with a
+guitar sample in it is not `Rock`.
+
+Polo & Pan's *Dragon Pom Z* is the case: no lyric, repetitive, built on texture and
+groove, where *Canopée* from the same duo is a pop song made of samples. Asia Argento's
+*Sexodrome* is the other kind, and it sharpens the test — **a refrain implies a verse**,
+something to return from, so a single phrase looped is a vocal used as texture rather than
+a song, and the weight is on the groove.
 
 # Classical
 
@@ -201,8 +248,9 @@ ordinary bookkeeping rather than a device kept for oddities.
 Murcof & Vanessa Wagner, *Statea* and *Mirrored*, are the odd one: `Electronic` and
 `Classical`, each fully met and independently. Wagner interprets written scores — Glass,
 Pärt, Satie, Riley, *Avril 14th* read as repertoire — and Murcof's processing is what the
-records sound like. The premise is a collaboration across two authorship models, so one
-tag would hide what the record is.
+records sound like, which is `Electronic` on the weight criterion and not merely on the
+gear. The premise is a collaboration across two authorship models, so one tag would hide
+what the record is.
 
 If an order is ever needed, the row a record is reached by leads: a genre list is read for
 what something sounds like on first contact, so `Electronic` before `Classical`.
