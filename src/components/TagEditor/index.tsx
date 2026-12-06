@@ -19,6 +19,12 @@ type GroupAndName = {
   name: string
 }
 
+const fields: Array<{ name: FieldName, label: string, placeholder: string }> = [
+  { name: 'genre', label: 'Genre', placeholder: 'Search or add a genre' },
+  { name: 'playlist', label: 'Playlist', placeholder: 'Search or add a playlist' },
+  { name: 'tags', label: 'Tags', placeholder: 'group/tag' }
+]
+
 function sameText (one: string, other: string): boolean {
   return one.trim().toLowerCase() === other.trim().toLowerCase()
 }
@@ -107,14 +113,16 @@ export function TagEditor ({ post }: TagEditorProps) {
   }
 
   return <div class={c()}>
-    {(['genre', 'playlist', 'tags'] as FieldName[]).map(field => <Select
+    {fields.map(({ name: field, label, placeholder }) => <Select
       key={field}
-      label={field}
+      label={label}
+      placeholder={placeholder}
       value={drafts[field] ?? entriesOf(field, attached)}
       error={errors[field] ?? null}
       multiple
       creatable
       searchable
+      removeItemBtnContent="✖️"
       updateBehaviour={[['blur', 200]]}
       onChange={value => { setDrafts(current => ({ ...current, [field]: Array.isArray(value) ? value : [value] })) }}
       update={async value => await commit({ field, value })}>
