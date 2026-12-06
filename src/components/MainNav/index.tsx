@@ -21,7 +21,7 @@ export function MainNav () {
   // cached by then, and a count held from an earlier read would miss a post that came of
   // age since.
   async function goToRandomPost (): Promise<void> {
-    const posts = await data.publishedPosts()
+    const posts = await data.visiblePosts()
     const picked = posts[Math.floor(Math.random() * posts.length)]
     if (picked !== undefined) navigate(picked.url)
   }

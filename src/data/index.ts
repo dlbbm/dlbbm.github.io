@@ -4,6 +4,7 @@
 
 import type * as built from '../../shared/types/built.js'
 import type { PostId, Timestamp } from '../../shared/types/index.js'
+import * as mode from '../mode/index.js'
 
 /** A 404: the file is not there, which is different from a read that failed. */
 class MissingFile extends Error {
@@ -38,10 +39,14 @@ function isPublished (entry: { publishedOn: Timestamp }): boolean {
   return Date.parse(entry.publishedOn) <= Date.now()
 }
 
-/** The stream, in order, without the posts whose moment has not come. */
-export async function publishedPosts (): Promise<built.PostIndexEntry[]> {
+/**
+ * The stream, in order, without the posts whose moment has not come — except in a
+ * development bundle, where a scheduled post reads as any other and `/pending` is only
+ * the place that lists them apart.
+ */
+export async function visiblePosts (): Promise<built.PostIndexEntry[]> {
   const entries = await readJson<built.PostIndexEntry[]>('/data/posts.json')
-  return entries.filter(isPublished)
+  return entries.filter(entry => mode.dev || isPublished(entry))
 }
 
 /** The posts whose moment has not come yet, soonest first — what `/pending` reads. */
@@ -70,7 +75,7 @@ export async function artists (): Promise<built.ArtistIndexEntry[]> {
 export async function post (id: PostId): Promise<built.Post | null> {
   try {
     const { post: found } = await readJson<built.PostFile>(`/data/post/${id}.json`)
-    return isPublished(found) ? found : null
+    return mode.dev || isPublished(found) ? found : null
   } catch (error) {
     if (error instanceof MissingFile) return null
     throw error
@@ -96,7 +101,7 @@ export async function artistWithPosts (slug: string): Promise<ArtistWithPosts | 
     throw error
   }
   const posts = await Promise.all(file.posts
-    .filter(isPublished)
+    .filter(entry => mode.dev || isPublished(entry))
     .map(async entry => (await readJson<built.PostFile>(`/data/post/${entry.id}.json`)).post))
   return { artist: file.artist, posts }
 }
@@ -112,7 +117,7 @@ export type StreamPage = {
 /** A page outside the range is reported rather than refused: the stream may have moved since the URL was shared, and the caller decides what to show. */
 export async function streamPage (page: number): Promise<StreamPage> {
   const [entries, manifest] = await Promise.all([
-    publishedPosts(),
+    visiblePosts(),
     readManifest()
   ])
   const pageCount = Math.max(1, Math.ceil(entries.length / manifest.pageSize))

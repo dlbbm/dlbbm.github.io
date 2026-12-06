@@ -186,7 +186,11 @@ three colors of the mark are the only thing this site adds to that list, and the
 alternate palette is no longer kept anywhere.
 
 **The publication plumbing — written.** `/pending` lists every scheduled post in full,
-soonest first, in no nav and in no link, the URL itself being what grants it. A pasted
+soonest first, in no nav and in no link, the URL itself being what grants it. There is no
+preview mode beside it: a `?preview` query was the first shape and is gone, and what
+replaced it is `src/mode` — a development bundle shows a scheduled post everywhere, since
+the one reader of a dev build is the person who scheduled it, while a production bundle
+drops the branch entirely. A pasted
 link says a sentence rather than a count, `og:type` being `article` on a post and
 `website` elsewhere. And `describePost` reads its date in words through `timestampAsWords`,
 shared by `post:edit`, `post:names-lookup` and `npm run list`.

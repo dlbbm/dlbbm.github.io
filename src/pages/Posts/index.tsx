@@ -19,7 +19,7 @@ function formatVersionNote (entry: built.PostIndexEntry): string | null {
 }
 
 export function Posts () {
-  const fetched = useFetched(async () => await data.publishedPosts(), [])
+  const fetched = useFetched(async () => await data.visiblePosts(), [])
   useDocumentTitle(known(titles.names.posts))
 
   // The index is written by the build, so it is never missing without being broken: there
