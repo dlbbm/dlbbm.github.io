@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { Link, useLocation } from 'wouter-preact'
 import { clss } from '@design-edito/tools/agnostic/css/clss/index.js'
+import { Input } from '@mxfb/tools/components/form-items/Input/index.js'
+import { Options } from '@mxfb/tools/components/form-items/Options/index.js'
 import { Select } from '@mxfb/tools/components/form-items/Select/index.js'
+import * as axes from '../../../shared/axes/index.js'
 import type * as built from '../../../shared/types/built.js'
-import type { Tag } from '../../../shared/types/index.js'
+import type { RatingLevel, Tag } from '../../../shared/types/index.js'
 import * as data from '../../data/index.js'
+import * as ratings from '../../ratings/index.js'
 import * as tags from '../../tags/index.js'
 import './styles.css'
 
@@ -21,6 +25,8 @@ type GroupAndName = {
   group: string
   name: string
 }
+
+const levels: RatingLevel[] = [-2, -1, 1, 2]
 
 const fields: Array<{ name: FieldName, label: string, placeholder: string }> = [
   { name: 'genre', label: 'Genre', placeholder: 'Search or add a genre' },
@@ -96,11 +102,23 @@ export function TagEditor ({ post }: TagEditorProps) {
   const [strays, setStrays] = useState<Partial<Record<FieldName, string[]>>>({})
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({})
   const [stream, setStream] = useState<built.PostIndexEntry[]>([])
+  const [rated, setRated] = useState<ratings.Ratings>({})
+  const [ratingsError, setRatingsError] = useState<string>()
   const [, navigate] = useLocation()
+
+  // Every rating route rewrites the whole recordings file, same as the tag ones, so two
+  // writes in flight would lose one: they queue behind each other instead.
+  const writes = useRef<Promise<unknown>>(Promise.resolve())
 
   useEffect(() => {
     void data.visiblePosts().then(setStream).catch(() => { setStream([]) })
   }, [])
+
+  useEffect(() => {
+    void ratings.attachedTo({ postId: post.id })
+      .then(setRated)
+      .catch(() => { setRatingsError('The rating server did not answer.') })
+  }, [post.id])
 
   // The built post seeds all three above, so a field has something to show before this
   // lands; `dist/data` is a snapshot, so the server is what says what is really there.
@@ -164,6 +182,12 @@ export function TagEditor ({ post }: TagEditorProps) {
     return undefined
   }
 
+  async function queued (write: () => Promise<ratings.Ratings>): Promise<void> {
+    const run = writes.current.then(write, write)
+    writes.current = run.catch(() => undefined)
+    setRated(await run)
+  }
+
   const place = stream.findIndex(entry => entry.id === post.id)
   const previous = place > 0 ? stream[place - 1] : undefined
   const next = place >= 0 ? stream[place + 1] : undefined
@@ -190,6 +214,44 @@ export function TagEditor ({ post }: TagEditorProps) {
       update={async () => await commit(field)}>
       {entriesOf(field, bank).map(entry => <option key={entry} value={entry}>{entry}</option>)}
     </Select>)}
+    <div class={c('axes')}>
+      {axes.all.map(axis => {
+        const level = rated[axis.id]?.level
+        const isIrrelevant = level === 'irrelevant'
+        return <div key={axis.id} class={c('axis')}>
+          <Options
+            // remounted on the toggle, so unticking does not show the rating it deleted
+            key={isIrrelevant ? 'irrelevant' : 'rating'}
+            label={axis.id}
+            defaultValue={level === undefined || level === 'irrelevant' ? '' : `${level}`}
+            value={isIrrelevant ? '' : undefined}
+            disabled={isIrrelevant}
+            resetBtnContent="reset"
+            updateBehaviour="change"
+            update={async value => {
+              const picked = Array.isArray(value) ? value[0] ?? '' : value
+              const level = levels.find(one => `${one}` === picked)
+              if (level === undefined) return value
+              await queued(async () => await ratings.rate({ postId: post.id, axisId: axis.id, level }))
+              return value
+            }}>
+            {levels.map(one => <option key={one} value={`${one}`}>{axes.label(axis, one)}</option>)}
+          </Options>
+          <Input
+            type="checkbox"
+            label="irrelevant"
+            checked={isIrrelevant}
+            onChange={e => {
+              const { checked } = e.currentTarget
+              void queued(async () => checked
+                ? await ratings.rate({ postId: post.id, axisId: axis.id, level: 'irrelevant' })
+                : await ratings.unrate({ postId: post.id, axisId: axis.id }))
+                .catch(() => { setRatingsError('The rating server did not answer.') })
+            }} />
+        </div>
+      })}
+    </div>
+    {ratingsError === undefined ? null : <p class={c('axes-error')}>{ratingsError}</p>}
     <nav class={c('nav')}>
       <Step label="prev" href={previous?.url} chevron="before" />
       <Step label="random" onClick={() => { void goToRandomPost() }} />

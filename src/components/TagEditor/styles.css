@@ -9,6 +9,57 @@
   gap: var(--gap-3);
 }
 
+/* One line per axis: the poles, the four degrees, its reset, its irrelevant box. The
+   label column is fixed so the nine bars start on the same vertical — mono, so 22ch is
+   the longest id. */
+.tag-editor__axes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+}
+
+/* `.mfui-small`'s own table, restated rather than worn as a class: a utility in the
+   markup is the one thing this stylesheet could not override. */
+.tag-editor__axis {
+  --mfui-form-item-field-padding: var(--gap-1);
+  --mfui-form-item-field-font-size: var(--fs-1);
+  --mfui-form-item-field-line-height: var(--lh-1);
+  --mfui-form-item-label-margin-bottom: var(--gap-1);
+  --mfui-input-checkbox-width: var(--gap-4);
+  --mfui-input-checkbox-height: var(--gap-3);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2);
+}
+
+.tag-editor__axis .mf-options,
+.tag-editor__axis .mf-input {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+}
+
+.tag-editor__axis .mf-options__label {
+  flex-grow: 0;
+  flex-shrink: 0;
+  flex-basis: 22ch;
+  margin-bottom: 0;
+}
+
+.tag-editor__axis .mf-input__label {
+  margin-bottom: 0;
+}
+
+.tag-editor__axes-error {
+  margin: 0;
+  color: var(--error-text-color);
+  font-family: var(--ff-mono);
+  font-size: var(--fs-3);
+  line-height: var(--lh-3);
+}
+
 .tag-editor__nav {
   display: flex;
   flex-wrap: wrap;
