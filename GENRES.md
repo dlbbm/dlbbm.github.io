@@ -38,29 +38,30 @@ melody over a verse/chorus architecture belongs to the pop family; one carried b
 groove, its riff or its texture belongs to the rock family. The test holds whatever the
 instruments are, which is what keeps an acoustic guitar out of the decision.
 
+**Rows nest, and the most specific fit is the answer.** Where two criteria are both fully
+met and one is the general case of the other, the specific row is tagged and the general
+one is not: `Pop` is the general case of `Rock` and of `Alt-Pop`, so a melody-first rock
+single is `Rock` alone and never `Pop` with `Rock`. Containment need not be strict for
+this to apply — a groove-led instrumental meets `Rock` without meeting `Pop` at all, which
+changes nothing about which row wins where both do fit.
+
 **A row earns its place by what its deletion would cost.** If deleting it forces a
 record to be *misfiled*, it stays. If deleting it merely means filing a record as an odd
 instance of its parent, it goes.
 
-**Two rows only when each criterion is independently and fully met.** Never two because
-neither fits — that is one row, by stretch, and the stretch is worth noting. A record that
-satisfies nothing and gets tagged twice costs more than one imperfect single choice.
-
-# Rock
-
-Electric guitar, bass and drums, led by its groove and its riffs, in rock's thematic
-register. Indie Rock is here rather than beside it, for the reason above.
-
-Skinshape's *Ananda* is the case that shows the boundary: analog texture with dub and
-library-music inflections, often instrumental-leaning, so its weight sits on the groove
-and not on a song. Groove-led sends it here; it is not Alt-Pop.
+**Two rows only when the two criteria are orthogonal** — measuring different things — and
+each is independently and fully met. Nested criteria are settled by specificity above, and
+two rows are never the answer because neither fits: that is one row, by stretch, and the
+stretch is worth noting.
 
 # Pop
 
 Melody first, maximum legibility, broad address. The vocal sits at the front, the refrain
-returns on a schedule, the arrangement decides everything and withholds nothing. This is
-the pole `Alt-Pop` is defined against, which is why it has to be a row of its own rather
-than something the other implies.
+returns on a schedule, the arrangement decides everything and withholds nothing.
+
+**The general case of `Rock` and of `Alt-Pop`**, so by the specificity rule it is tagged
+only where neither of those is the better answer. What that leaves is mainstream pop
+outside the rock idiom — a smaller row than the criterion sounds, and correctly so.
 
 **Undated, deliberately.** The row holds Adamo's strings and Rihanna's programming, and
 the distance between them is forty-five years of production technology, not a difference
@@ -74,11 +75,35 @@ Adamo's *Tombe la neige* is the case, and « variété française » is not a ro
 language and the decade and what is left is orchestral mainstream pop. It decomposes
 instead — `genre/Pop`, with geography and era once those groups exist.
 
+# Rock
+
+The `Pop` song form carried by electric guitar, bass and drums, in rock's thematic
+register — and, where the weight leaves the song altogether, that same texture carrying a
+groove, a riff, or nothing but itself.
+
+A specialization of `Pop` across most of its range, which is why the overlap between the
+two is settled by specificity and not by the dual-tag rule: a melody-first rock single
+meets both criteria in full, and the answer is `Rock` alone. Indie Rock is here too, for
+the reason further up.
+
+**What decides is whether that texture is carrying the song.** Patrick Coutin's
+*J'ai regardé les filles* is the case — a refrain anyone can sing and a hit on any radio,
+so `Pop` is fully met, with an electric guitar at the center of it, so `Rock` is the more
+specific answer. **The register corroborates and never decides**: it is the nearest thing
+in this file to an intention, and the rules above forbid those. A polished ballad is not
+`Rock` because an electric guitar is audible on it, and a pop record is not `Rock` because
+it carries a guitar sample that bears no weight.
+
+Skinshape's *Ananda* is the other edge: analog texture with dub and library-music
+inflections, often instrumental-leaning, so the weight sits on the groove and `Pop` is not
+met at all. `Rock` stands on its own there, and it is not Alt-Pop.
+
 # Alt-Pop
 
 The `Pop` song form, keeping what mainstream pop smooths away — a vocal sunk into the mix,
 a timbre interesting rather than pleasant, a chorus withheld, dead space left in the
-arrangement. Same form, declining the legibility.
+arrangement. The same form declining the legibility, and like `Rock` a specialization of
+`Pop` rather than a neighbor of it.
 
 Art pop and alt pop are not two rows. Art pop's criterion is compositional ambition, which
 is a different axis and often an expensive one — Scott Walker, Kate Bush, Talk Talk, Björk
@@ -163,6 +188,10 @@ case that justifies the row at all — it has no parent anywhere else, which is 
 than an awkward fit.
 
 # Two rows
+
+**A nested pair is not a two-row case.** `Pop` with `Rock`, or `Pop` with `Alt-Pop`, is
+settled by specificity above and resolves to the specific row alone. What follows is the
+other kind of overlap: two criteria measuring different things, both of them fully met.
 
 **`Folk` and `Chanson` are orthogonal, and the pair is routine.** One measures texture and
 architecture, the other the relationship between words and music, so a recording can meet
