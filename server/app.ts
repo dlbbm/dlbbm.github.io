@@ -28,6 +28,24 @@ app.get('/api/tags', async (req: Request, res: Response) => {
   res.json(group === null ? db.tags : db.tags.filter(tag => tag.group.toLowerCase() === group))
 })
 
+app.get('/api/posts/:postId/tags', async (req: Request<{ postId: string }>, res: Response) => {
+  const db = await readDb()
+  const post = db.posts.find(candidate => candidate.id === req.params.postId)
+  if (post === undefined) {
+    res.status(404).json({ error: 'No such post' })
+    return
+  }
+  const recording = db.recordings.find(candidate => candidate.id === post.recordingId)
+  if (recording === undefined) {
+    res.status(404).json({ error: 'No such recording' })
+    return
+  }
+  const tags = recording.tagIds
+    .map(tagId => db.tags.find(candidate => candidate.id === tagId))
+    .filter(tag => tag !== undefined)
+  res.json({ tags })
+})
+
 app.post('/api/posts/:postId/tags', async (req: Request<{ postId: string }>, res: Response) => {
   const { group, name } = req.body as { group?: unknown, name?: unknown }
   if (typeof group !== 'string' || group.trim() === '' || typeof name !== 'string' || name.trim() === '') {

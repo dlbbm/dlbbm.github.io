@@ -21,6 +21,15 @@ export async function bank (): Promise<Tag[]> {
   return await ask<Tag[]>('/api/tags')
 }
 
+/**
+ * What the recording actually carries, read from the server rather than from the built
+ * post: `build:data` runs on demand, so `dist/data` is a snapshot that a write leaves
+ * behind until the next build.
+ */
+export async function attachedTo ({ postId }: { postId: PostId }): Promise<Tag[]> {
+  return (await ask<{ tags: Tag[] }>(`/api/posts/${postId}/tags`)).tags
+}
+
 export type Attachment = {
   tag: Tag
   tagIds: TagId[]
