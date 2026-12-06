@@ -149,7 +149,7 @@ export function TagEditor ({ post }: TagEditorProps) {
       searchable
       removeItemBtnContent="✖️"
       createOptionContent={query => `✨ create (${query})`}
-      updateBehaviour={[['blur', 200]]}
+      updateBehaviour={[['change', 200], ['blur', 0]]}
       onChange={value => { change({ field, value }) }}
       update={async () => await commit(field)}>
       {entriesOf(field, bank).map(entry => <option key={entry} value={entry}>{entry}</option>)}
