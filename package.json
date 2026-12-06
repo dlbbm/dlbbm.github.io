@@ -10,7 +10,8 @@
     "url": "https://github.com/dlbbm/dlbbm.github.io"
   },
   "scripts": {
-    "start": "npm run build && npm run build:server && npx concurrently -n watch,shared,server,server-run,serve \"npm run watch:src\" \"npm run watch:shared\" \"npm run watch:server\" \"npm run serve:server\" \"npm run serve:dist\"",
+    "start": "npm run start:prepare && npx concurrently -n watch,shared,server,server-run,serve \"npm run watch:src\" \"npm run watch:shared\" \"npm run watch:server\" \"npm run serve:server\" \"npm run serve:dist\"",
+    "start:prepare": "npm run clean:dist && npm run build:data && npm run build:shells && npm run build:server",
     "build": "npm run clean:dist && npm run build:data && npm run build:src && npm run build:shells",
     "deploy": "npm run build:scripts && node scripts/deploy/index.js",
     "typecheck": "npm run check:scripts && npm run check:src",

@@ -53,7 +53,8 @@ truth: that is why every pass over these strings asks rather than substitutes, a
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | Builds, then watches `src` and `server`, serves `dist` on port 3000, and runs the tag-editing server on port 3001 |
+| `npm start` | `start:prepare`, then watches `src` and `server`, serves `dist` on port 3000, and runs the tag-editing server on port 3001 |
+| `npm run start:prepare` | What `start` needs in `dist` before the watchers: `clean:dist`, `build:data`, `build:shells`, `build:server`. Not `build:src` — the bundle is the watcher's |
 | `npm run build` | `clean:dist`, then `build:data`, `build:src` and `build:shells` |
 | `npm run deploy` | Builds and pushes `dist` to the `production` branch |
 | `npm run typecheck` | `check:scripts` and `check:src` |
@@ -74,6 +75,14 @@ truth: that is why every pass over these strings asks rather than substitutes, a
 The pieces are meant to be run on their own as much as together: `build:data`, `build:src`
 and `build:shells` each do one thing, `watch:src` and `serve:dist` are what `start`
 composes, and `clean:scripts` is what `build:scripts` runs first.
+
+**`start` does not run `build`, and the difference is the mode.** `build:src` pins
+`DLBBM_MODE=production`, since a deploy is the only thing that reads it; `watch:src` sets
+nothing and therefore builds for development. Opening `start` with a whole `build` wrote a
+production bundle that the watcher's first pass overwrote a second later — wasted work,
+and a window at startup where `serve:dist` served a bundle with every dev-only branch
+compiled out. `start:prepare` is `build` minus the bundle, which is the watcher's to
+write.
 
 **A whole `build` starts from an empty `dist`.** Only `build:data` clears what it owns, so
 a shell for a post deleted since would otherwise sit there for ever and ship with the next
