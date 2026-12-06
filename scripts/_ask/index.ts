@@ -670,7 +670,8 @@ export async function askDraft (db: Db, editing: Editing | null): Promise<Draft>
     releasedOn: editing?.recording.releasedOn ?? null,
     durationMs: editing?.recording.durationMs ?? null,
     sources: source === null ? [] : [source],
-    tagIds: editing?.recording.tagIds ?? []
+    tagIds: editing?.recording.tagIds ?? [],
+    ratings: editing?.recording.ratings ?? {}
   }
 
   const post: Post = {
