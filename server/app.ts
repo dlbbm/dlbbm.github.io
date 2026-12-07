@@ -40,6 +40,23 @@ app.get('/api/tags', async (req: Request, res: Response) => {
   res.json(group === null ? db.tags : db.tags.filter(tag => tag.group.toLowerCase() === group))
 })
 
+/** Every post's genres in one answer, for the dev-only column the listing shows. */
+app.get('/api/genres', async (req: Request, res: Response) => {
+  const db = await readDb()
+  const genres: Record<string, string[]> = {}
+  for (const post of db.posts) {
+    const recording = recordingOfPost(post.id, db)
+    if (recording === null) continue
+    const names = recording.tagIds
+      .map(tagId => db.tags.find(candidate => candidate.id === tagId))
+      .filter(tag => tag !== undefined)
+      .filter(tag => tag.group.toLowerCase() === 'genre')
+      .map(tag => tag.name)
+    if (names.length > 0) genres[post.id] = names
+  }
+  res.json({ genres })
+})
+
 app.get('/api/posts/:postId/tags', async (req: Request<{ postId: string }>, res: Response) => {
   const db = await readDb()
   const recording = recordingOfPost(req.params.postId, db)

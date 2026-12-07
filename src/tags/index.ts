@@ -30,6 +30,11 @@ export async function attachedTo ({ postId }: { postId: PostId }): Promise<Tag[]
   return (await ask<{ tags: Tag[] }>(`/api/posts/${postId}/tags`)).tags
 }
 
+/** Every post's genres at once, which is what the dev-only listing column reads. */
+export async function genresByPost (): Promise<Record<PostId, string[]>> {
+  return (await ask<{ genres: Record<PostId, string[]> }>('/api/genres')).genres
+}
+
 export type Attachment = {
   tag: Tag
   tagIds: TagId[]
