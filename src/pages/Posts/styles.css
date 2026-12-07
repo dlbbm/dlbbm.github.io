@@ -55,11 +55,11 @@
    which is what a qualifying pass needs to see. */
 .page-posts__genre {
   display: inline-block;
-  margin-left: var(--gap-1);
+  margin-left: var(--gap-2);
   padding: var(--gap-0) var(--gap-1);
   border-radius: var(--round-xxl);
   background-color: var(--accent-color);
-  color: var(--bg-color);
+  color: var(--text-color);
   font-family: var(--ff-mono);
   font-size: var(--fs-0);
   line-height: var(--lh-0);
