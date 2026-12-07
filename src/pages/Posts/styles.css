@@ -57,7 +57,7 @@
   display: inline-block;
   margin-left: var(--gap-2);
   padding: var(--gap-0) var(--gap-1);
-  border-radius: var(--round-s);
+  border-radius: var(--round-xxs);
   background-color: var(--accent-color);
   color: var(--text-color);
   font-family: var(--ff-mono);
