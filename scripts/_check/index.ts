@@ -10,8 +10,7 @@
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
-import * as axes from '../../shared/axes/index.js'
-import type { Artist, Recording, Slug, Song, Tag } from '../../shared/types/index.js'
+import type { Artist, Recording, Slug, Song } from '../../shared/types/index.js'
 import { CWD, FILES, REVIEWED_DUPLICATE_PAIRS_FILE } from '../_config/index.js'
 import type { Db } from '../_db/index.js'
 import { slugify } from '../_slug/index.js'
@@ -21,10 +20,6 @@ export type Finding = {
   where: string
   says: string
 }
-
-// The data is hand-editable and a level is a number, so neither the closed union of
-// `AxisId` nor that of `RatingLevel` survives a file someone typed into.
-const LEVELS = new Set<number>([-2, -1, 1, 2])
 
 function duplicatedIds (records: Array<{ id: string }>): string[] {
   const seen = new Set<string>()
@@ -94,20 +89,6 @@ export function findDanglingReferences (db: Db): Finding[] {
         })
       }
     }
-    for (const axisId of Object.keys(recording.ratings)) {
-      if (axes.find(axisId) !== undefined) continue
-      findings.push({
-        where: `recording ${recording.id}`,
-        says: `ratings holds ${axisId}, which is no axis`
-      })
-    }
-    for (const [axisId, rating] of Object.entries(recording.ratings)) {
-      if (rating === undefined || rating.level === null || LEVELS.has(rating.level)) continue
-      findings.push({
-        where: `recording ${recording.id}`,
-        says: `ratings ${axisId} is at ${String(rating.level)}, which is no level`
-      })
-    }
     for (const source of recording.sources) {
       if (source.nature !== 'file') continue
       if (existsSync(path.join(CWD, source.path))) continue
@@ -152,7 +133,6 @@ export type Orphan =
   | { collection: 'songs', record: Song }
   | { collection: 'artists', record: Artist }
   | { collection: 'slugs', record: Slug }
-  | { collection: 'tags', record: Tag }
 
 /**
  * What an edit leaves behind: a record the graph no longer reaches.
@@ -161,10 +141,6 @@ export type Orphan =
  * recording of its own — a medley names parts this blog may never have posted. There is no
  * cascade either: deleting an orphan recording can strand its work, and the next run is
  * what says so, which is also what keeps one answer from deleting two records.
- *
- * A tag is one the moment no recording carries it, and detaching never deletes the record,
- * so a creatable field mints vocabulary that outlives its last use: a name typed once by
- * mistake would be suggested for ever otherwise.
  */
 export function findOrphans (db: Db): Orphan[] {
   const orphans: Orphan[] = []
@@ -172,7 +148,6 @@ export function findOrphans (db: Db): Orphan[] {
   const recorded = new Set(db.recordings.map(recording => recording.songId))
   const derived = new Set(db.songs.flatMap(song => song.derivedFromSongIds))
   const artists = new Set(db.artists.map(artist => artist.id))
-  const carried = new Set(db.recordings.flatMap(recording => recording.tagIds))
   const credited = new Set<string>()
   for (const recording of db.recordings) {
     for (const [, ids] of creditsOf(recording)) {
@@ -196,9 +171,6 @@ export function findOrphans (db: Db): Orphan[] {
     if (slug.kind === 'artist' && !artists.has(slug.targetId)) {
       orphans.push({ collection: 'slugs', record: slug })
     }
-  }
-  for (const tag of db.tags) {
-    if (!carried.has(tag.id)) orphans.push({ collection: 'tags', record: tag })
   }
   return orphans
 }

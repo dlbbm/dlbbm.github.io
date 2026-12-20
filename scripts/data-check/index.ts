@@ -27,7 +27,6 @@ import {
   describeRecording,
   describeSlug,
   describeSong,
-  describeTag,
   type Described
 } from '../_describe/index.js'
 
@@ -51,13 +50,11 @@ function describeOrphan (orphan: Orphan, pool: Db): Described {
   if (orphan.collection === 'recordings') return describeRecording(orphan.record, pool)
   if (orphan.collection === 'songs') return describeSong(orphan.record, pool)
   if (orphan.collection === 'artists') return describeArtist(orphan.record, pool)
-  if (orphan.collection === 'tags') return describeTag(orphan.record, pool)
   return describeSlug(orphan.record, pool)
 }
 
 function nameOf (orphan: Orphan): string {
   if (orphan.collection === 'slugs') return `${orphan.record.kind}/${orphan.record.slug}`
-  if (orphan.collection === 'tags') return `${orphan.record.group}/${orphan.record.name}`
   return orphan.record.id
 }
 
@@ -132,15 +129,12 @@ async function checkOrphans (): Promise<void> {
     !doomed.some(orphan => orphan.collection === 'songs' && orphan.record === song))
   const recordings = db.recordings.filter(recording =>
     !doomed.some(orphan => orphan.collection === 'recordings' && orphan.record === recording))
-  const tags = db.tags.filter(tag =>
-    !doomed.some(orphan => orphan.collection === 'tags' && orphan.record === tag))
 
   const touched: Array<[keyof Db, number]> = [
     ['artists', db.artists.length - artists.length],
     ['slugs', db.slugs.length - slugs.length],
     ['songs', db.songs.length - songs.length],
-    ['recordings', db.recordings.length - recordings.length],
-    ['tags', db.tags.length - tags.length]
+    ['recordings', db.recordings.length - recordings.length]
   ]
   console.log('')
   console.log(styles.info('To be deleted'))
@@ -164,7 +158,6 @@ async function checkOrphans (): Promise<void> {
   if (slugs.length !== db.slugs.length) await write('slugs', slugs)
   if (songs.length !== db.songs.length) await write('songs', songs)
   if (recordings.length !== db.recordings.length) await write('recordings', recordings)
-  if (tags.length !== db.tags.length) await write('tags', tags)
   // Read back rather than patch in memory: the duplicate pass describes from this.
   db = await readDb()
   console.log(styles.success(`${doomed.length} record${doomed.length === 1 ? '' : 's'} deleted.`))

@@ -448,9 +448,7 @@ for (const archive of posts) {
     performedAt: qualifier?.performedAt ?? null,
     releasedOn: null,
     durationMs: null,
-    sources,
-    tagIds: [],
-    ratings: {}
+    sources
   }
   recordings.push(recording)
   const postId = createId()
