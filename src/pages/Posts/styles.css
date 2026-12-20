@@ -51,20 +51,5 @@
   color: var(--text-color);
 }
 
-/* Dev only, and the listing is the one place the genres can be read side by side —
-   which is what a qualifying pass needs to see. */
-.page-posts__genre {
-  display: inline-block;
-  margin-left: var(--gap-2);
-  padding: var(--gap-0) var(--gap-1);
-  border-radius: var(--round-xxs);
-  background-color: var(--accent-color);
-  color: var(--text-color);
-  font-family: var(--ff-mono);
-  font-size: var(--fs-0);
-  line-height: var(--lh-0);
-  vertical-align: middle;
-}
-
 /* Which version this is, not what it is: it qualifies the line rather than naming it. */
 .page-posts__qualifier { color: var(--text-color); }
