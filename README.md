@@ -137,12 +137,11 @@ rows — git holds the history, so this holds what is ahead.
 
 | | scope | what to do |
 | --- | --- | --- |
-| 1 | `mf-tools`, `pages/Post` | **The rating interface** — a `select-range` input in `mf-tools` (shape still to settle), then the editor that writes the nine axes through it |
-| 2 | qualification | **The objective: the 407 recordings qualified.** 25 carry a genre; the criteria are in [`GENRES.md`](./GENRES.md). Genre tagging is paused while the axes get their interface |
-| 3 | front | **The loading and failed states**, which no stylesheet has ever matched |
-| 4 | `deploy` | **Live.** The first run of a command written and never run — the only one here that pushes |
-| 5 | axes | After publication: era split in two, geography, lyrical themes, and the lookup proposing genres |
-| 6 | later | A take's `nature`, a scheduled post coming of age in an open tab, the helpers tour |
+| 1 | qualification | **The objective: the 407 recordings qualified** — a genre and the nine axes on each. 37 carry a genre, 9 are rated on all nine axes. The editor does both and nothing blocks; `Raga` still owes its row in `GENRES.md` |
+| 2 | front | **The loading and failed states**, which no stylesheet has ever matched |
+| 3 | `deploy` | **Live.** The first run of a command written and never run — the only one here that pushes |
+| 4 | axes | After publication: era split in two, geography, lyrical themes, and the lookup proposing genres |
+| 5 | later | A take's `nature`, a scheduled post coming of age in an open tab, the helpers tour |
 
 ## What is behind this table
 
@@ -162,15 +161,27 @@ three); `present-nostalgic` is the corner those two collapse, and the corner thi
 is full of. [Pandora's Music Genome Project][genome] is the maximal version of the same
 idea, and its thirty salaried analysts are the warning next to the proof.
 
-**The tag editor — built.** Three `Select`s in `pages/Post` behind `DLBBM_MODE` — `Genre`,
-`Playlist`, and a free `Tags` field reading `<group>/<name>` — searchable, creatable,
-multiple. Two sets rather than one: `wanted` moves on `change` so the three fields agree
-the instant a chip moves, `stored` is only ever what the server confirmed, and `update`
-reconciles on blur. The behaviour is `[['change', 200], ['blur', 0]]` because a chip's ✖️
-focuses nothing, so a removal under `blur` alone never reached the server. Prev / random /
-next sit under the fields, and under those the raw records block — one `<pre>` per stored
-record, read straight from `data/` by a route of its own, so it owes nothing to a build.
-The dev server is not the tag server: `DLBBM_DEV_SERVER`, `mode.devServerUrl`.
+**The tag and rating editor — built.** Under a post, behind `DLBBM_MODE`. Three `Select`s
+first — `Genre`, `Playlist`, and a free `Tags` field reading `<group>/<name>` — searchable,
+creatable, multiple. Two sets rather than one: `wanted` moves on `change` so the three
+fields agree the instant a chip moves, `stored` is only ever what the server confirmed, and
+`update` reconciles on blur. The behaviour is `[['change', 200], ['blur', 0]]` because a
+chip's ✖️ focuses nothing, so a removal under `blur` alone never reached the server.
+
+Then the nine axes, one line each: an `Options` from `mf-tools` with the four degrees
+labelled off the axis's two poles, and an `irrelevant` checkbox beside it that stores the
+`null` level and disables the line; unticking it unrates the axis. That was the shape a
+`select-range` in `mf-tools` was first meant to take, and `Options` turned out to be all of
+it — the irrelevant state and the stacking of nine lines belong to this editor, not to the
+library. Ratings go through `PUT` and `DELETE /api/posts/:postId/ratings/:axisId`, backed by
+`scripts/_ratings`, and `data:check` reports an unknown axis or an impossible level.
+**Ratings do not go into `dist/data`** — decided by default, revisit if wrong: nothing
+renders them, and shipping them would publish personal judgements for no reader.
+
+Prev / random / next sit under the axes, and under the editor the raw records block — one
+`<pre>` per stored record, read straight from `data/` by a route of its own, so it owes
+nothing to a build. The dev server is not the tag server: `DLBBM_DEV_SERVER`,
+`mode.devServerUrl`.
 
 **The genre criteria — settled 2026-12-06, in [`GENRES.md`](./GENRES.md).** Eight rows —
 `Pop`, `Rock`, `Alt-Pop`, `Folk`, `Chanson`, `Electronic`, `Classical`, `Experimental` —
@@ -238,36 +249,13 @@ being `article` on a post and `website` elsewhere. And `describePost` reads its 
 words through `timestampAsWords`, shared by `post:edit`, `post:names-lookup` and
 `npm run list`.
 
-## 1. The rating interface
+## 1. Qualifying the recordings
 
-**The input comes first, and its shape is not settled.** The nine axes are four discrete
-degrees with no middle, which is not a slider and not a plain select either: a slider
-implies a continuum and invites a centre that does not exist, while a select hides that
-the four values are ordered and bipolar. The working name is `select-range`, it belongs in
-`mf-tools` rather than here — a sister interface rating anything on a bipolar scale wants
-the same control — and what it should actually be is the first thing to discuss.
-
-What the control has to carry, whatever it turns out to be: the two pole words as its
-labels, since `shared/axes` generates `very <low> | <low> | <high> | very <high>` from
-them; four positions with no neutral; a fifth state for a `null` level, which is a
-judgement and not an absence; and an unset state distinct from both. Nine of them on one
-post means the whole set has to be readable at a glance, so the editor's layout is part of
-the question rather than something to decide afterwards.
-
-**The write path is already there.** `PUT` and `DELETE /api/posts/:postId/ratings/:axisId`
-exist, `scripts/_ratings` backs them, and `data:check` already reports an unknown axis or
-an impossible level. All 407 recordings carry a backfilled empty `ratings` map. So this row
-is an interface and nothing else.
-
-**Ratings do not go into `dist/data`** — decided by default, revisit if wrong. Nothing
-renders them, the editor will read them raw the way the records block does, and shipping
-them would publish personal judgements on the next `deploy` for no reader.
-
-## 2. Qualifying the recordings
-
-**25 of 407 carry a genre**, and [`GENRES.md`](./GENRES.md) is what places the next one —
-read it before tagging rather than re-deriving a criterion. Genre tagging is paused while
-the axes get their interface; the editor itself is built and nothing blocks resuming.
+**37 of 407 carry a genre, and 9 are rated on all nine axes** — none partially. Both go
+through the editor under a post, and nothing blocks resuming either.
+[`GENRES.md`](./GENRES.md) is what places the next genre — read it before tagging rather
+than re-deriving a criterion. **`Raga` is a genre tag with no row in it**: it was minted
+on 2026-12-07 while tagging, and its criterion is still to be written.
 
 **Genre and style are nothing other than tags** — the flat `{ id, name, group }` shape
 already built, `group` a plain string with no closed union, read advisory rather than
@@ -287,7 +275,7 @@ not a loose genre. The Library of Congress' [LCGFT][lcgft] is the one authoritat
 maintained vocabulary of the lot, and coarse about popular music exactly where this blog
 does not need the precision.
 
-## 3. The loading and failed states
+## 2. The loading and failed states
 
 `components/WhenLoaded` emits `--loading` and `--failed` on the page's own block, and
 nothing in `src/` selects either — so a loading page is an empty `<div>` and a failed read
@@ -295,7 +283,7 @@ is the `Notice` on its own. Designing that state was left out of a rename pass r
 decided against, and it is the one front item both audits left open. The three pages that
 also have a `missing` state keep it inside the renderer.
 
-## 4. The first `deploy`
+## 3. The first `deploy`
 
 **Written, and it has never run.** It copies `dist/` into a worktree on the `production`
 branch, which is what GitHub Pages serves, and it is the only command here that pushes.
@@ -306,7 +294,7 @@ they actually render, and a look at the 404. `build:shells` writes `/pending` a 
 Pages serving files and not routes, so `/post/:id` for a scheduled post still reads as
 absent until its date — `/pending` is the only place to read it early.
 
-## 5. The axes, after publication
+## 4. The axes, after publication
 
 **Era wants splitting in two**, and Rate Your Music reached the same conclusion
 independently with a separate `scenes & movements` tree. A decade is rigid and derivable
@@ -332,15 +320,16 @@ propose them, and this register the obvious bank to propose them from. What the 
 become, and whether a proposed genre is answered the way a name is, is a question to take
 then: the shape of the axes decides it.
 
-## 6. Later, in no fixed order
+## 5. Later, in no fixed order
 
 - **A `nature` beside each `derivedFromSongIds` entry** — `medley`, `sample`,
   `arrangement`. Left out on purpose: the count carries the only distinction the front
   makes today, and a work built on exactly one other work shows nothing rather than
   claiming to be a medley. MusicBrainz puts that information on the relationship rather
   than on either record, which is the shape to copy the day it is wanted.
-- **A scheduled post coming of age while the tab is open.** Three of the 407 are pending
-  today, and `posts.json` gives the trigger for free: the nearest `publishedOn` ahead of
+- **A scheduled post coming of age while the tab is open.** None of the 407 is pending
+  as of 2026-12-20, the last scheduled one having come out on the 12th, and `posts.json`
+  gives the trigger for free: the nearest `publishedOn` ahead of
   now. Schedule one timer at a time, capped at around ten minutes and re-armed on each
   fire, and re-check on `visibilitychange` — a sleeping laptop makes a long timer fire
   late, and `setTimeout` overflows past 24.8 days anyway. When it fires, prepend rather
