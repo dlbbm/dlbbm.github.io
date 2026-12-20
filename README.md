@@ -137,9 +137,8 @@ blog goes back to being a blog.
 
 | | scope | what to do |
 | --- | --- | --- |
-| 1 | front | **The loading and failed states**, which no stylesheet has ever matched |
-| 2 | `deploy` | **Live.** The first run of a command written and never run — the only one here that pushes |
-| 3 | later | A take's `nature`, a scheduled post coming of age in an open tab, the helpers tour |
+| 1 | `deploy` | **Live.** The first run of a command written and never run — the only one here that pushes |
+| 2 | later | A take's `nature`, a scheduled post coming of age in an open tab, the helpers tour |
 
 ## What is behind this table
 
@@ -182,7 +181,8 @@ anything else is a failure — every shared module prefixing its symbols with it
 directory, `utils/` flattened into `src/data`, `fetched`, `format`, `preview`, `title`,
 `page` meaning pagination and nothing else, `Feed` named apart from `Posts`, and
 `FileMedia` deleted with the front's `file` branch. The one thing they deliberately did
-not answer is row 1.
+not answer, the loading and failed states, was dropped on 2026-12-20: `WhenLoaded` emits
+`--loading` and `--failed` and nothing styles them, by decision.
 
 **The color system — closed 2026-12-06.** The approach that survives is the one in
 `mf-tools/src/styles/@mfui`, and nothing here drifts from it. There was no question to
@@ -207,15 +207,7 @@ being `article` on a post and `website` elsewhere. And `describePost` reads its 
 words through `timestampAsWords`, shared by `post:edit`, `post:names-lookup` and
 `npm run list`.
 
-## 1. The loading and failed states
-
-`components/WhenLoaded` emits `--loading` and `--failed` on the page's own block, and
-nothing in `src/` selects either — so a loading page is an empty `<div>` and a failed read
-is the `Notice` on its own. Designing that state was left out of a rename pass rather than
-decided against, and it is the one front item both audits left open. The three pages that
-also have a `missing` state keep it inside the renderer.
-
-## 2. The first `deploy`
+## 1. The first `deploy`
 
 **Written, and it has never run.** It copies `dist/` into a worktree on the `production`
 branch, which is what GitHub Pages serves, and it is the only command here that pushes.
@@ -226,7 +218,7 @@ they actually render, and a look at the 404. `build:shells` writes `/pending` a 
 Pages serving files and not routes, so `/post/:id` for a scheduled post still reads as
 absent until its date — `/pending` is the only place to read it early.
 
-## 3. Later, in no fixed order
+## 2. Later, in no fixed order
 
 - **A `nature` beside each `derivedFromSongIds` entry** — `medley`, `sample`,
   `arrangement`. Left out on purpose: the count carries the only distinction the front
