@@ -1,15 +1,65 @@
+# Tagging
+
+**Paused on 2026-12-20, and no longer dlbbm's to carry.** The qualification of the 407
+recordings by genre, style and mood was worked out here on 2026-12-06 and 2026-12-07, then
+set aside so the blog could go back to being a blog. The thinking is meant to be picked up
+again in another project, which is why it is kept whole in this file while everything that
+implemented it — the editor, the dev server, the tag data — was taken out of the code. Git
+holds the implementation, from commit `5d44ce1` back; this holds the reasoning.
+
+# The shape
+
+**Genre and style are nothing other than tags** — the flat `{ id, name, group }` shape
+as built, `group` a plain string with no closed union, read advisory rather than
+enforced, the same posture `data:check` takes everywhere else in this data. Nothing stops a
+recording from carrying several of either; staying close to one genre is discipline kept at
+the point of tagging, not a rule the shape enforces.
+
+A `Tag` was `{ id, name, group }` in `data/tags.ndjson`, a recording carried `tagIds`, and
+a rating per axis lived on the recording as `ratings[axisId] = { level, ratedOn }`.
+
+# The nine axes
+
+**Mood was answered on 2026-12-06 with bipolar axes, not a tag group.** Nine of them, kept
+as code rather than as a collection in `data/`: `calm-energetic`,
+`dark-bright`, `easy-tense`, `present-nostalgic`, `sparse-dense`, `acoustic-electronic`,
+`polished-raw`, `repetitive-developing`, `conventional-strange`. **Four degrees and no
+middle** — `-2 | -1 | 1 | 2` — because the trap the literature names is that raters avoid
+the extremes, so a five-level scale behaves like a three-level one; with no `0` to retreat
+to, a rating leans. A `null` level is a stored judgement — this axis says nothing about
+this record — and absence means « not rated yet », and `ratedOn` exists because one rater drifts over months — the research puts ten
+to twenty of them at the threshold of a stable estimate, so these numbers are a point of
+view with a date on it, which the shape admits rather than hides. Valence and arousal are
+the two the research agrees on ([Russell's circumplex][circumplex], and a
+[2010 comparison][gems] finding the plain two-dimensional model the most consistent of
+three); `present-nostalgic` is the corner those two collapse, and the corner this archive
+is full of. [Pandora's Music Genome Project][genome] is the maximal version of the same
+idea, and its thirty salaried analysts are the warning next to the proof.
+
+| axis | `-2` | `-1` | `1` | `2` |
+| --- | --- | --- | --- | --- |
+| `calm-energetic` | very calm | calm | energetic | very energetic |
+| `dark-bright` | very dark | dark | bright | very bright |
+| `easy-tense` | very easy | easy | tense | very tense |
+| `present-nostalgic` | very present | present | nostalgic | very nostalgic |
+| `sparse-dense` | very sparse | sparse | dense | very dense |
+| `acoustic-electronic` | very acoustic | acoustic | electronic | very electronic |
+| `polished-raw` | very polished | polished | raw | very raw |
+| `repetitive-developing` | very repetitive | repetitive | developing | very developing |
+| `conventional-strange` | very conventional | conventional | strange | very strange |
+
+`easy-tense` is Thayer's rotation of the valence/arousal plane, and the last five axes
+describe the record rather than the feeling.
+
 # Genres
 
-The `genre` tag group, and what each row means. One section per tag in
-[`data/tags.ndjson`](./data/tags.ndjson), plus the rules that place a record in one. A tag
-is minted by the editor the first time a record is qualified with it, rather than written
-in by hand.
+**Settled 2026-12-06.** Eight rows below, each with a positive, audible criterion, plus the
+rules that place a record in one. A ninth genre, `Raga`, was minted on 2026-12-07 while
+tagging Charanjit Singh, and its criterion was never written. There was no closed list
+settled in advance: the vocabulary was read off what the archive needed as the tagging
+happened, which is why the rows arrived one at a time.
 
-Prose for now: a `Tag` carries an `id`, a `name` and a `group` and nothing else, so there
-is nowhere in the model to put a line of description. When there is, these sections
-collapse into it and this file goes away.
-
-# The rules
+## The rules
 
 **A criterion is positive and audible.** What a row holds is stated in terms of what the
 record *is* — its song form, its instrumentation, where its weight sits — never in terms
@@ -69,7 +119,7 @@ each is independently and fully met. Nested criteria are settled by specificity 
 two rows are never the answer because neither fits: that is one row, by stretch, and the
 stretch is worth noting.
 
-# Pop
+## Pop
 
 Melody first, maximum legibility, broad address. The vocal sits at the front, the refrain
 returns on a schedule, the arrangement decides everything and withholds nothing.
@@ -90,7 +140,7 @@ Adamo's *Tombe la neige* is the case, and « variété française » is not a ro
 language and the decade and what is left is orchestral mainstream pop. It decomposes
 instead — `genre/Pop`, with geography and era once those groups exist.
 
-# Rock
+## Rock
 
 The `Pop` song form carried by percussive attack over an articulated backbeat — struck or
 plucked sound with a hard forward transient, nothing legato — and, where the weight leaves
@@ -130,7 +180,7 @@ next to each other, industrial sitting directly on the join. What separates them
 backbeat and the riff architecture against sound design as a loop — and some records will
 simply be arguable.
 
-# Alt-Pop
+## Alt-Pop
 
 The `Pop` song form, keeping what mainstream pop smooths away — a vocal sunk into the mix,
 a timbre interesting rather than pleasant, a chorus withheld, dead space left in the
@@ -150,7 +200,7 @@ are songs, their guitars textural and picked rather than riff engines. Baxter Du
 *The Sun* is here by stretch, the talked deadpan vocal leaving less sung melody to hold
 the center.
 
-# Folk
+## Folk
 
 Voice and one acoustic instrument whose figure carries the song's whole architecture,
 strophic, rather than an arrangement in which that instrument is one layer among several.
@@ -172,7 +222,7 @@ rather than applied — *Amsterdam* does not survive being stripped. Mostly is n
 though, and that is the per-recording rule at work: the cabaret years before the
 orchestras were guitar and voice.
 
-# Chanson
+## Chanson
 
 The lyric is the content and the music is its setting. Text-primacy, the singer as a
 *diseur*.
@@ -200,7 +250,7 @@ Adamo is not here, which is the second and independent reason *Tombe la neige* i
 alone — « tombe la neige, tu ne viendras pas ce soir » is a mood, not a text — though
 another Adamo recording may well earn it. Trenet earns it alongside `Pop`.
 
-# Electronic
+## Electronic
 
 The synthesized sound design and the groove carry the record: the track is the subject,
 rather than a song delivered by electronic means.
@@ -221,7 +271,7 @@ groove, where *Canopée* from the same duo is a pop song made of samples. Asia A
 something to return from, so a single phrase looped is a vocal used as texture rather than
 a song, and the weight is on the groove.
 
-# Classical
+## Classical
 
 A score that precedes and survives any given performance, the performer's work being
 interpretation.
@@ -231,7 +281,7 @@ for a corner of the archive, while this reading holds Pärt and Glass in one. It
 the other way — a string quartet playing Radiohead is not here, and a minimalist piano
 piece played through electronics is.
 
-# Experimental
+## Experimental
 
 The sound itself — its source, its texture, its degradation — is the subject of the piece,
 rather than material for a song or a groove.
@@ -250,7 +300,7 @@ A video of feedback from miswired pedals, cables touched to disturb the signal, 
 case that justifies the row at all — it has no parent anywhere else, which is a gap rather
 than an awkward fit.
 
-# Two rows
+## Two rows
 
 **A nested pair is not a two-row case.** `Pop` with `Rock`, or `Pop` with `Alt-Pop`, is
 settled by specificity above and resolves to the specific row alone. What follows is the
@@ -279,3 +329,133 @@ what the record is.
 
 If an order is ever needed, the row a record is reached by leads: a genre list is read for
 what something sounds like on first contact, so `Electronic` before `Classical`.
+
+# What the references teach
+
+**Even with no closed list to pick from, they teach something.**
+[Discogs][discogs] splits two levels and declines to nest them — around fifteen genres
+against a few hundred styles, carried as separate lists, which is why `Disco` turns up
+under Electronic and under Funk / Soul alike. [MusicBrainz][mbgenres] is flat, one
+alphabetical vocabulary of some 1800 terms from `2 tone` to `zydeco`, grown out of
+community tags — the one list here importable wholesale, mostly as a style bank given its
+size. Rate Your Music keeps the biggest tree and splits it in three — genres, mood/texture
+descriptors, and scenes & movements — the strongest argument that mood is its own axis and
+not a loose genre. The Library of Congress' [LCGFT][lcgft] is the one authoritative,
+maintained vocabulary of the lot, and coarse about popular music exactly where this blog
+does not need the precision.
+
+# The axes that were left for later
+
+**Era wants splitting in two**, and Rate Your Music reached the same conclusion
+independently with a separate `scenes & movements` tree. A decade is rigid and derivable
+from a date; `summer of love` or `madchester` is a scene, a named vocabulary tied to a place
+*and* a moment. One field cannot do both.
+
+**Geography has a shape to copy, and half of it is already here.** MusicBrainz models `area`
+as a place entity with a real hierarchy — Detroit inside Michigan inside the US — which is
+what makes `Detroit techno` also answer a question about American music. `Place` already
+carries venue, city and country for `performedAt`. It is also where « variété française »
+goes rather than into a genre row: a nationality is not a sound, so that instinct
+decomposes into `genre/Pop` plus a geography and an era.
+
+**Lyrical themes is the one with nothing to borrow.** [AllMusic][allmusic] has Themes, but
+they are occasions — late night, road trip — not subjects. No controlled vocabulary of
+lyrical subject matter is in general use, so that axis is where something would be
+invented, and probably where a loose tag beats a scale.
+
+**The lookup gets revisited here.** `post:names-lookup` reads a post's names against
+MusicBrainz one post at a time, and MusicBrainz also carries genres on its artists, releases
+and recordings — so once the axes are settled, that same walk is the obvious place to
+propose them, and this register the obvious bank to propose them from. What the walk should
+become, and whether a proposed genre is answered the way a name is, is a question to take
+then: the shape of the axes decides it.
+
+# The editor
+
+**What was built in dlbbm, under a post and behind `DLBBM_MODE`.** Three `Select`s
+first — `Genre`, `Playlist`, and a free `Tags` field reading `<group>/<name>` — searchable,
+creatable, multiple. Two sets rather than one: `wanted` moves on `change` so the three
+fields agree the instant a chip moves, `stored` is only ever what the server confirmed, and
+`update` reconciles on blur. The behaviour is `[['change', 200], ['blur', 0]]` because a
+chip's ✖️ focuses nothing, so a removal under `blur` alone never reached the server.
+
+Then the nine axes, one line each: an `Options` from `mf-tools` with the four degrees
+labelled off the axis's two poles, and an `irrelevant` checkbox beside it that stores the
+`null` level and disables the line; unticking it unrates the axis. That was the shape a
+`select-range` in `mf-tools` was first meant to take, and `Options` turned out to be all of
+it — the irrelevant state and the stacking of nine lines belong to this editor, not to the
+library. Ratings go through `PUT` and `DELETE /api/posts/:postId/ratings/:axisId`, backed by
+`scripts/_ratings`, and `data:check` reports an unknown axis or an impossible level.
+**Ratings do not go into `dist/data`** — decided by default, revisit if wrong: nothing
+renders them, and shipping them would publish personal judgements for no reader.
+
+Prev / random / next sit under the axes, and under the editor the raw records block — one
+`<pre>` per stored record, read straight from `data/` by a route of its own, so it owes
+nothing to a build. The dev server is not the tag server: `DLBBM_DEV_SERVER`,
+`mode.devServerUrl`.
+
+# The data, as examples
+
+What was qualified before the pause, read off `data/` on 2026-12-20: 37 recordings with a
+genre, 9 of them rated on all nine axes. `n/a` is the `null` level — the axis judged to say
+nothing about the record.
+
+| genre | artist | recording | posted |
+| --- | --- | --- | --- |
+| Alt-Pop | Baxter Dury | The Sun | 2026-12-12 |
+| Alt-Pop | Björk | Human Behaviour | 2017-06-10 |
+| Alt-Pop | Saya Gray | LIE DOWN.. | 2026-12-06 |
+| Alt-Pop | Smerz | You got time and I got money | 2026-12-04 |
+| Alt-Pop | Smerz | You got time and I got money | 2026-12-04 |
+| Electronic | Ancient Methods | 2015 Boiler Room Berlin DJ Set | 2017-06-12 |
+| Electronic | Asia Argento | Sexodrome | 2018-02-03 |
+| Electronic | Joseph Capriati | Solar System | 2017-06-13 |
+| Electronic | Paul Ritch | Run Baby Run | 2017-06-14 |
+| Electronic | Polo & Pan | Dragon Pom Z | 2018-02-03 |
+| Electronic, Alt-Pop | Ghost Culture | Answer | 2017-06-15 |
+| Electronic, Classical | Murcof & Vanessa Wagner | Gnossienne No. 3 | 2019-01-31 |
+| Electronic, Raga | Charanjit Singh | Raga: Madhuvanti | 2017-06-11 |
+| Experimental | owen squared | the cries of a dying god | 2026-12-03 |
+| Folk | Beck | Round the Bend | 2019-01-31 |
+| Folk | Tiny Tim | Tip-Toe Thru' the Tulips With Me | 2017-06-08 |
+| Folk, Chanson | Georges Brassens | El testamento | 2018-02-03 |
+| Folk, Chanson | Jeanne Moreau | Où vas‐tu Mathilde ? | 2018-02-03 |
+| Folk, Chanson | Tom Waits | Please Wake Me Up | 2017-05-31 |
+| Pop | Flavien Berger | Gravité | 2018-02-03 |
+| Pop | Jacques Dutronc | Le dragueur des supermarchés | 2018-02-03 |
+| Pop | Philippe Katerine | Je vous emmerde | 2018-02-03 |
+| Pop | Richard O’Brien | Science Fiction / Double Feature (Reprise) | 2017-06-03 |
+| Pop | Salvatore Adamo | Tombe la neige | 2018-02-06 |
+| Pop | Vivien Savage | La P’tite Lady | 2018-02-03 |
+| Pop, Chanson | Bertrand Belin | Hypernuit | 2017-06-01 |
+| Pop, Chanson | Feu! Chatterton | Fou à lier | 2018-02-03 |
+| Pop, Chanson | Mathieu Boogaerts | Pourquoi Pas | 2017-06-02 |
+| Rock | Courtney Barnett | Pedestrian at Best | 2017-06-06 |
+| Rock | Frank Zappa | Why Does It Hurt When I Pee? | 2017-06-09 |
+| Rock | Hanni El Khatib | Born Brown | 2018-02-03 |
+| Rock | Metallica | The Four Horsemen | 2017-06-05 |
+| Rock | Patrick Coutin | J’aime regarder les filles | 2018-02-03 |
+| Rock | Rendez-Vous | Distance | 2017-06-07 |
+| Rock | Skinshape | Ananda | 2026-12-09 |
+| Rock | The Coneheads | Psycho Killer | 2017-06-04 |
+| Rock, Alt-Pop | Taxi Girl | Cherchez le garçon | 2018-02-03 |
+
+| artist | recording | `calm-energetic` | `dark-bright` | `easy-tense` | `present-nostalgic` | `sparse-dense` | `acoustic-electronic` | `polished-raw` | `repetitive-developing` | `conventional-strange` |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baxter Dury | The Sun | -1 | -1 | -1 | +1 | -1 | -1 | +1 | -1 | -1 |
+| Björk | Human Behaviour | +1 | +1 | -1 | -1 | +1 | +1 | -1 | -1 | +1 |
+| Charanjit Singh | Raga: Madhuvanti | +1 | +1 | +1 | n/a | +1 | +1 | -1 | -1 | +1 |
+| Tiny Tim | Tip-Toe Thru' the Tulips With Me | -1 | +1 | -1 | -1 | -1 | -1 | +1 | +1 | +1 |
+| Courtney Barnett | Pedestrian at Best | +1 | +1 | +1 | -1 | +1 | -1 | +1 | -1 | -1 |
+| Frank Zappa | Why Does It Hurt When I Pee? | +1 | +1 | +1 | -1 | +1 | -1 | +1 | -1 | -1 |
+| Metallica | The Four Horsemen | +1 | -1 | +1 | -1 | +1 | -1 | +1 | +1 | -1 |
+| Rendez-Vous | Distance | +1 | -1 | +1 | -1 | +1 | -1 | -1 | -1 | -1 |
+| The Coneheads | Psycho Killer | +1 | +1 | +1 | -1 | +1 | -1 | +1 | -1 | +1 |
+
+[lcgft]: https://id.loc.gov/authorities/genreForms.html
+[discogs]: https://support.discogs.com/hc/articles/360005055213-Database-Guidelines-9-Genres-Styles
+[mbgenres]: https://musicbrainz.org/genres
+[allmusic]: https://www.allmusic.com/moods
+[circumplex]: https://en.wikipedia.org/wiki/Emotion_classification#Circumplex_model
+[gems]: https://en.wikipedia.org/wiki/Music_and_emotion
+[genome]: https://en.wikipedia.org/wiki/Music_Genome_Project
