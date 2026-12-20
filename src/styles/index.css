@@ -1,8 +1,7 @@
-/* The bank, then @mfui's generic dress for @mxfb/tools' components. Its default theme,
-   @mfui/themes/light, is deliberately not imported: the :root below is this site's
-   theme, and it declares every role that dress reads. */
+/* The bank alone. @mfui's dress only clothes form items and this site has none, but the
+   :root below still restates the roles its theme declares, so the list stays the same
+   one the next site starts from. */
 @import '@design-edito/tools/styles/index.css';
-@import '@mxfb/tools/styles/@mfui/index.css';
 
 :root {
   --ff-display: 'Montserrat', sans-serif;
