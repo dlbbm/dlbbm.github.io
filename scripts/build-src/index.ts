@@ -38,10 +38,7 @@ const options: BuildOptions = {
   // Inlined as a string literal, not read off a real `process.env` at runtime: `src/mode`
   // is what the rest of the front reads instead of this directly.
   define: {
-    'process.env.DLBBM_MODE': JSON.stringify(PROD ? 'production' : 'development'),
-    // `null` when the variable is unset rather than a host spelled out here: the default
-    // lives in `src/mode`, which is the only place that reads it.
-    'process.env.DLBBM_DEV_SERVER': JSON.stringify(process.env.DLBBM_DEV_SERVER ?? null)
+    'process.env.DLBBM_MODE': JSON.stringify(PROD ? 'production' : 'development')
   },
   minify: PROD,
   sourcemap: !PROD,
