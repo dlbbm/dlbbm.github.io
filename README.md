@@ -38,10 +38,6 @@ truth: that is why every pass over these strings asks rather than substitutes, a
   `scripts/post-create`. Compiled in place, next to its sources. A `_` prefix means the
   directory is not a command: the shared helpers. `USELESS-NOW-data-import` is the
   migration that ran once and must never run again, named so that nobody wonders.
-- **`server/`** — a dev-only Express server (`npm start` only, never `build` or `deploy`):
-  while it runs, the front can attach and detach tags on a post's recording through a
-  small HTTP API instead of a CLI prompt. Reads `data/` fresh on every request, so a CLI
-  edit made while it is running is never shadowed by a stale copy.
 - **`src/`** — the Preact app: `index.tsx` mounts it and holds the routes, `index.html` is
   the page `build:shells` fills in once per URL, and `components/`, `data/`, `fetched/`,
   `format/`, `mode/`, `pages/`, `styles/` and `title/` are what it is made of. Nothing
@@ -53,8 +49,8 @@ truth: that is why every pass over these strings asks rather than substitutes, a
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | `start:prepare`, then watches `src` and `server`, serves `dist` on port 3000, and runs the tag-editing server on port 3001 |
-| `npm run start:prepare` | What `start` needs in `dist` before the watchers: `clean:dist`, `build:data`, `build:shells`, `build:server`. Not `build:src` — the bundle is the watcher's |
+| `npm start` | `start:prepare`, then watches `src` and `shared`, and serves `dist` on port 3000 |
+| `npm run start:prepare` | What `start` needs in `dist` before the watchers: `clean:dist`, `build:data`, `build:shells`. Not `build:src` — the bundle is the watcher's |
 | `npm run build` | `clean:dist`, then `build:data`, `build:src` and `build:shells` |
 | `npm run deploy` | Builds and pushes `dist` to the `production` branch |
 | `npm run typecheck` | `check:scripts` and `check:src` |
@@ -135,63 +131,25 @@ in this repository that pushes.
 order.** What is finished is compressed into « What is behind this table » and out of the
 rows — git holds the history, so this holds what is ahead.
 
+**The objective is publication, as soon as possible.** Work on the blog's features stopped
+on 2026-12-20: what is left is what stands between the archive and a live site, and the
+blog goes back to being a blog.
+
 | | scope | what to do |
 | --- | --- | --- |
-| 1 | qualification | **The objective: the 407 recordings qualified** — a genre and the nine axes on each. 37 carry a genre, 9 are rated on all nine axes. The editor does both and nothing blocks; `Raga` still owes its row in `GENRES.md` |
-| 2 | front | **The loading and failed states**, which no stylesheet has ever matched |
-| 3 | `deploy` | **Live.** The first run of a command written and never run — the only one here that pushes |
-| 4 | axes | After publication: era split in two, geography, lyrical themes, and the lookup proposing genres |
-| 5 | later | A take's `nature`, a scheduled post coming of age in an open tab, the helpers tour |
+| 1 | front | **The loading and failed states**, which no stylesheet has ever matched |
+| 2 | `deploy` | **Live.** The first run of a command written and never run — the only one here that pushes |
+| 3 | later | A take's `nature`, a scheduled post coming of age in an open tab, the helpers tour |
 
 ## What is behind this table
 
-**The mood fork — answered 2026-12-06, and it chose the bipolar axes.** Nine of them, in
-`shared/axes` as code rather than a collection in `data/`: `calm-energetic`,
-`dark-bright`, `easy-tense`, `present-nostalgic`, `sparse-dense`, `acoustic-electronic`,
-`polished-raw`, `repetitive-developing`, `conventional-strange`. **Four degrees and no
-middle** — `-2 | -1 | 1 | 2` — because the trap the literature names is that raters avoid
-the extremes, so a five-level scale behaves like a three-level one; with no `0` to retreat
-to, a rating leans. A `null` level is a stored judgement — this axis says nothing about
-this record — and absence means « not rated yet », and `ratedOn` exists because one rater drifts over months — the research puts ten
-to twenty of them at the threshold of a stable estimate, so these numbers are a point of
-view with a date on it, which the shape admits rather than hides. Valence and arousal are
-the two the research agrees on ([Russell's circumplex][circumplex], and a
-[2010 comparison][gems] finding the plain two-dimensional model the most consistent of
-three); `present-nostalgic` is the corner those two collapse, and the corner this archive
-is full of. [Pandora's Music Genome Project][genome] is the maximal version of the same
-idea, and its thirty salaried analysts are the warning next to the proof.
-
-**The tag and rating editor — built.** Under a post, behind `DLBBM_MODE`. Three `Select`s
-first — `Genre`, `Playlist`, and a free `Tags` field reading `<group>/<name>` — searchable,
-creatable, multiple. Two sets rather than one: `wanted` moves on `change` so the three
-fields agree the instant a chip moves, `stored` is only ever what the server confirmed, and
-`update` reconciles on blur. The behaviour is `[['change', 200], ['blur', 0]]` because a
-chip's ✖️ focuses nothing, so a removal under `blur` alone never reached the server.
-
-Then the nine axes, one line each: an `Options` from `mf-tools` with the four degrees
-labelled off the axis's two poles, and an `irrelevant` checkbox beside it that stores the
-`null` level and disables the line; unticking it unrates the axis. That was the shape a
-`select-range` in `mf-tools` was first meant to take, and `Options` turned out to be all of
-it — the irrelevant state and the stacking of nine lines belong to this editor, not to the
-library. Ratings go through `PUT` and `DELETE /api/posts/:postId/ratings/:axisId`, backed by
-`scripts/_ratings`, and `data:check` reports an unknown axis or an impossible level.
-**Ratings do not go into `dist/data`** — decided by default, revisit if wrong: nothing
-renders them, and shipping them would publish personal judgements for no reader.
-
-Prev / random / next sit under the axes, and under the editor the raw records block — one
-`<pre>` per stored record, read straight from `data/` by a route of its own, so it owes
-nothing to a build. The dev server is not the tag server: `DLBBM_DEV_SERVER`,
-`mode.devServerUrl`.
-
-**The genre criteria — settled 2026-12-06, in [`GENRES.md`](./GENRES.md).** Eight rows —
-`Pop`, `Rock`, `Alt-Pop`, `Folk`, `Chanson`, `Electronic`, `Classical`, `Experimental` —
-each with a positive, audible criterion, plus the rules that place a record in one. The
-load-bearing ones: a criterion names the result and never the means that usually produces
-it; rows nest, so the most specific fit is tagged and never its parent alongside it; two
-rows only for orthogonal criteria each fully met; and a genre belongs to a recording, not
-to an artist. There is no closed list of twenty genres settled in advance — the vocabulary
-is read off what the archive needs as the tagging happens, which is why the eight rows
-arrived one at a time.
+**Tagging — paused 2026-12-20, and taken out of this project.** The qualification of the
+407 recordings by genre and on nine bipolar axes was worked out here on 2026-12-06 and
+2026-12-07, then set aside to be picked up in another project. The editor, the dev server
+that answered it, the `@mfui` dress its fields needed, and the tags and ratings in `data/`
+are gone from the code; the reasoning is kept whole in [`TAGGING.md`](./TAGGING.md) —
+the genre criteria, the axes, the references, how the editor worked, and the 37 recordings
+qualified before the pause as examples.
 
 **The review — done.** `data:review` walked all 401 archived posts and every recording has
 something to play: 406 YouTube and one Mixcloud across 407 recordings, where the import had
@@ -224,7 +182,7 @@ anything else is a failure — every shared module prefixing its symbols with it
 directory, `utils/` flattened into `src/data`, `fetched`, `format`, `preview`, `title`,
 `page` meaning pagination and nothing else, `Feed` named apart from `Posts`, and
 `FileMedia` deleted with the front's `file` branch. The one thing they deliberately did
-not answer is row 3.
+not answer is row 1.
 
 **The color system — closed 2026-12-06.** The approach that survives is the one in
 `mf-tools/src/styles/@mfui`, and nothing here drifts from it. There was no question to
@@ -249,33 +207,7 @@ being `article` on a post and `website` elsewhere. And `describePost` reads its 
 words through `timestampAsWords`, shared by `post:edit`, `post:names-lookup` and
 `npm run list`.
 
-## 1. Qualifying the recordings
-
-**37 of 407 carry a genre, and 9 are rated on all nine axes** — none partially. Both go
-through the editor under a post, and nothing blocks resuming either.
-[`GENRES.md`](./GENRES.md) is what places the next genre — read it before tagging rather
-than re-deriving a criterion. **`Raga` is a genre tag with no row in it**: it was minted
-on 2026-12-07 while tagging, and its criterion is still to be written.
-
-**Genre and style are nothing other than tags** — the flat `{ id, name, group }` shape
-already built, `group` a plain string with no closed union, read advisory rather than
-enforced, the same posture `data:check` takes everywhere else in this data. Nothing stops a
-recording from carrying several of either; staying close to one genre is discipline kept at
-the point of tagging, not a rule the shape enforces.
-
-**What the references still teach, even with no closed list to pick from.**
-[Discogs][discogs] splits two levels and declines to nest them — around fifteen genres
-against a few hundred styles, carried as separate lists, which is why `Disco` turns up
-under Electronic and under Funk / Soul alike. [MusicBrainz][mbgenres] is flat, one
-alphabetical vocabulary of some 1800 terms from `2 tone` to `zydeco`, grown out of
-community tags — the one list here importable wholesale, mostly as a style bank given its
-size. Rate Your Music keeps the biggest tree and splits it in three — genres, mood/texture
-descriptors, and scenes & movements — the strongest argument that mood is its own axis and
-not a loose genre. The Library of Congress' [LCGFT][lcgft] is the one authoritative,
-maintained vocabulary of the lot, and coarse about popular music exactly where this blog
-does not need the precision.
-
-## 2. The loading and failed states
+## 1. The loading and failed states
 
 `components/WhenLoaded` emits `--loading` and `--failed` on the page's own block, and
 nothing in `src/` selects either — so a loading page is an empty `<div>` and a failed read
@@ -283,7 +215,7 @@ is the `Notice` on its own. Designing that state was left out of a rename pass r
 decided against, and it is the one front item both audits left open. The three pages that
 also have a `missing` state keep it inside the renderer.
 
-## 3. The first `deploy`
+## 2. The first `deploy`
 
 **Written, and it has never run.** It copies `dist/` into a worktree on the `production`
 branch, which is what GitHub Pages serves, and it is the only command here that pushes.
@@ -294,33 +226,7 @@ they actually render, and a look at the 404. `build:shells` writes `/pending` a 
 Pages serving files and not routes, so `/post/:id` for a scheduled post still reads as
 absent until its date — `/pending` is the only place to read it early.
 
-## 4. The axes, after publication
-
-**Era wants splitting in two**, and Rate Your Music reached the same conclusion
-independently with a separate `scenes & movements` tree. A decade is rigid and derivable
-from a date; `summer of love` or `madchester` is a scene, a named vocabulary tied to a place
-*and* a moment. One field cannot do both.
-
-**Geography has a shape to copy, and half of it is already here.** MusicBrainz models `area`
-as a place entity with a real hierarchy — Detroit inside Michigan inside the US — which is
-what makes `Detroit techno` also answer a question about American music. `Place` already
-carries venue, city and country for `performedAt`. It is also where « variété française »
-goes rather than into a genre row: a nationality is not a sound, so that instinct
-decomposes into `genre/Pop` plus a geography and an era.
-
-**Lyrical themes is the one with nothing to borrow.** [AllMusic][allmusic] has Themes, but
-they are occasions — late night, road trip — not subjects. No controlled vocabulary of
-lyrical subject matter is in general use, so that axis is where something would be
-invented, and probably where a loose tag beats a scale.
-
-**The lookup gets revisited here.** `post:names-lookup` reads a post's names against
-MusicBrainz one post at a time, and MusicBrainz also carries genres on its artists, releases
-and recordings — so once the axes are settled, that same walk is the obvious place to
-propose them, and this register the obvious bank to propose them from. What the walk should
-become, and whether a proposed genre is answered the way a name is, is a question to take
-then: the shape of the axes decides it.
-
-## 5. Later, in no fixed order
+## 3. Later, in no fixed order
 
 - **A `nature` beside each `derivedFromSongIds` entry** — `medley`, `sample`,
   `arrangement`. Left out on purpose: the count carries the only distinction the front
@@ -337,18 +243,11 @@ then: the shape of the axes decides it.
   post vanishing under their eyes. A client whose clock is behind shows it late, which is
   nobody's problem.
 - **A tour of the helpers, to see what climbs.** `scripts/_date`, `_slug`, `_describe`,
-  `_db`, `_ask`, `_ratings`, and `src/data`, `src/fetched`, `src/format`, `src/mode`,
+  `_db`, `_ask`, and `src/data`, `src/fetched`, `src/format`, `src/mode`,
   `src/title` on the front side: a pass over all of them asking which belongs where.
   `lm-tools` is the ultra-generic bank, `mf-tools` what it would make no sense for Le Monde
   to own, and the rest stays here. A piece earns the climb by having proven itself a step
   below, so this is a pass to make once the shapes have stopped moving — not before.
-- **The dev-only components still cost the production bundle 5470 bytes of
-  `preact/compat`**, measured 2026-12-06 off esbuild's metafile. The gate works on the
-  components themselves — `TagEditor` and `PostRecords` are 23 and 25 bytes of retained
-  `clss` call — but `Select` pulls `preact/compat` in and it patches preact's `options` at
-  module level, so it is a side effect and will not shake out. Their CSS ships too:
-  `mf-select`, `tag-editor` and `post-records` are all in `dist/index.css`. A dynamic
-  import would remove both halves.
 - **One design system across several sites.** The token layer, the theme in five colors and
   the five font slots are meant to carry over to the other small sites to come, where only
   the colors and the fonts change. Part of that already happened — the generic dress is
@@ -362,11 +261,3 @@ then: the shape of the axes decides it.
   `mf-tools`.
 - **Postponed on purpose:** `/venue`, `/album`, and anything else that would need a shape
   the data does not have.
-
-[lcgft]: https://id.loc.gov/authorities/genreForms.html
-[discogs]: https://support.discogs.com/hc/articles/360005055213-Database-Guidelines-9-Genres-Styles
-[mbgenres]: https://musicbrainz.org/genres
-[allmusic]: https://www.allmusic.com/moods
-[circumplex]: https://en.wikipedia.org/wiki/Emotion_classification#Circumplex_model
-[gems]: https://en.wikipedia.org/wiki/Music_and_emotion
-[genome]: https://en.wikipedia.org/wiki/Music_Genome_Project
