@@ -10,7 +10,6 @@ const c = clss('logo')
 export function Logo () {
   return <Link href={routes.patterns.home} className={c()}>
     <svg class={c('mark')} viewBox="0 0 32 20" xmlns="http://www.w3.org/2000/svg">
-      <rect class="bg" width="32" height="20" />
       <path class="fill-1" d="M16 2A10 10 0 1 0 16 18A10 10 0 0 1 16 2Z" />
       <path class="fill-2" d="M16 2A10 10 0 0 1 16 18A10 10 0 1 0 16 2Z" />
       <path class="fill-3" d="M16 2A10 10 0 0 1 16 18A10 10 0 0 1 16 2Z" />
