@@ -42,7 +42,6 @@
     "list:songs": "npm run list -- songs",
     "list:artists": "npm run list -- artists",
     "list:slugs": "npm run list -- slugs",
-    "list:tags": "npm run list -- tags",
     "data:check": "npm run build:scripts && node scripts/data-check/index.js",
     "data:check-references": "npm run data:check -- references",
     "data:check-orphans": "npm run data:check -- orphans",
